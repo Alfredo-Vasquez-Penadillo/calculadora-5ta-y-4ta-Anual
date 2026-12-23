@@ -4,7 +4,7 @@
 <section class="card"><div class="steps"><div class="step"><b>01 · Plantilla</b>Descarga y completa el Excel.</div><div class="step"><b>02 · Carga</b>Selecciona el archivo .xlsx.</div><div class="step"><b>03 · Validación</b>Revisa errores y advertencias.</div><div class="step"><b>04 · TXT</b>Preparación de archivos PLAME.</div></div></section>
 <section class="card"><h2>1. Plantilla maestra ALVAPEN</h2><p class="muted">Descarga el libro con un ejemplo en la primera fila de datos de las hojas principales. Cada encabezado incluye un comentario con instrucciones y formato esperado.</p><button id="templateBtn">Descargar plantilla Excel</button><div class="notice">IMPORTANTE: la primera fila de datos marcada como ejemplo es ficticia y debe eliminarse antes de cargar el Excel. Completa los campos con información del T-Registro y del periodo. Las hojas E12_OTRAS_5TA y E25_SCTR se dejan sin ejemplos porque indicaste que no existen otras rentas ni SCTR. Los códigos PLAME deben verificarse con el catálogo oficial vigente.</div></section>
 <section class="card"><h2>2. Subir plantilla completada</h2><div class="drop"><strong>Selecciona tu archivo Excel</strong><br><span class="muted">El archivo se procesa localmente en tu navegador; no se envía a un servidor.</span><br><input type="file" id="file" accept=".xlsx,.xls"></div><div id="status" class="status"></div><div id="results" class="hidden"><h3>Resumen de validación</h3><div class="scroll"><table><thead><tr><th>Hoja</th><th>Registros</th><th>Estado</th><th>Observaciones</th></tr></thead><tbody id="rows"></tbody></table></div><div id="issues"></div></div></section>
-<section class="card"><h2>3. Generación de archivos TXT</h2><p>La generación se habilitará después de cotejar el mapeo de cada columna con el diseño oficial vigente de SUNAT.</p><div class="notice">No se generará un TXT aproximado: un orden de campos, separador, longitud o código incorrecto puede provocar el rechazo de la importación en PDT PLAME.</div><div class="actions"><button disabled>Generar TXT PLAME</button><button class="secondary" onclick="location.href='./index.html'">Volver al portal</button></div></section></main><footer>ALVAPEN · La validación local no sustituye la revisión de la información fuente ni la validación final del aplicativo PDT PLAME.</footer>
+<section class="card"><h2>3. Generación de archivos TXT</h2><p>Después de validar, podrás generar el archivo TXT de jornada laboral (.jor).</p><div class="notice">La exportación .jor utiliza la Estructura 14 del Anexo 3: tipo de documento, número, horas ordinarias, minutos ordinarios, horas de sobretiempo y minutos de sobretiempo, separados por |. Los archivos .rem, .tas y otros se habilitarán cuando se complete su mapeo oficial.</div><div class="actions"><button id="generateBtn" disabled>Generar TXT jornada (.jor)</button><button class="secondary" onclick="location.href='./index.html'">Volver al portal</button></div></section></main><footer>ALVAPEN · La validación local no sustituye la revisión de la información fuente ni la validación final del aplicativo PDT PLAME.</footer>
 <script>
 const schemas={TRABAJADORES:["TIPO_DOC","NUM_DOC","APELLIDOS_NOMBRES","TIPO_TRABAJADOR","FECHA_INGRESO","FECHA_CESE","REGIMEN_PENSIONARIO","CUSPP","REGIMEN_SALUD","CENTRO_COSTO"],E14_JORNADA:["TIPO_DOC","NUM_DOC","DIAS_LABORADOS","HORAS_ORDINARIAS","MINUTOS_ORDINARIOS","HORAS_25","MINUTOS_25","HORAS_35","MINUTOS_35","OTRAS_HORAS","OTROS_MINUTOS"],E15_DIAS:["TIPO_DOC","NUM_DOC","COD_TIPO_DIA","CANTIDAD_DIAS","FECHA_INICIO","FECHA_FIN"],E18_CONCEPTOS:["TIPO_DOC","NUM_DOC","COD_CONCEPTO_PLAME","DESCRIPCION","MONTO"],E12_OTRAS_5TA:["TIPO_DOC","NUM_DOC","RUC_OTRO_EMPLEADOR","PERIODO_ORIGEN","REMUNERACION","RETENCION","REGULARIZACION"],E25_SCTR:["TIPO_DOC","NUM_DOC","TASA_SCTR_ESSALUD","TASA_SCTR_IES"],E26_CONDICIONES:["TIPO_DOC","NUM_DOC","ASEGURA_TU_PENSION","+VIDA","FDSA_RETENCION","DOMICILIADO"]};
 const headers=Object.assign({EMPRESA:["RUC","RAZON_SOCIAL","PERIODO","VERSION_PLAME","TIPO_DECLARACION"]},schemas);
@@ -40,5 +40,60 @@ document.getElementById("templateBtn").onclick=function(){
  XLSX.writeFile(wb,"Plantilla_Maestra_ALVAPEN_PLAME.xlsx");
 };
 function clean(v){return String(v==null?"":v).trim()}function blank(r){return !r||r.every(function(v){return clean(v)===""})}
-document.getElementById("file").addEventListener("change",async function(e){const f=e.target.files[0];if(!f)return;const status=document.getElementById("status"),out=document.getElementById("results"),rows=document.getElementById("rows"),issues=document.getElementById("issues");status.innerHTML="";rows.innerHTML="";issues.innerHTML="";out.classList.remove("hidden");try{if(!window.XLSX)throw Error("No se pudo cargar el lector Excel.");const wb=XLSX.read(await f.arrayBuffer(),{type:"array",cellDates:true});let total=0,errors=[];Object.keys(headers).forEach(function(name){const ws=wb.Sheets[name];if(!ws){rows.insertAdjacentHTML("beforeend","<tr><td>"+name+"</td><td>—</td><td class='bad'>Falta hoja</td><td>No se encontró esta hoja.</td></tr>");errors.push("Falta la hoja "+name);return}const all=XLSX.utils.sheet_to_json(ws,{header:1,defval:""}),cols=(all[0]||[]).map(function(x){return clean(x).toUpperCase()}),data=all.slice(1).filter(function(r){return !blank(r)});total+=data.length;const missing=headers[name].filter(function(c){return cols.indexOf(c)<0});let note=missing.length?"Encabezados faltantes: "+missing.join(", "):"Encabezados reconocidos";let bad=missing.length>0;if(name==="TRABAJADORES"){const seen=new Set();data.forEach(function(r,i){const key=clean(r[0])+"-"+clean(r[1]);if(!clean(r[0])||!clean(r[1])||!clean(r[2])){errors.push("TRABAJADORES fila "+(i+2)+": falta identificación o nombre.");bad=true}if(seen.has(key)){errors.push("TRABAJADORES: documento duplicado "+key);bad=true}seen.add(key)})}if(name==="E14_JORNADA")data.forEach(function(r,i){const d=Number(r[2]);if(clean(r[2])!==""&&(!Number.isFinite(d)||d<0||d>31)){errors.push("E14_JORNADA fila "+(i+2)+": días laborados fuera de rango.");bad=true}if(clean(r[3])!==""&&Number(r[3])!==d*8){errors.push("E14_JORNADA fila "+(i+2)+": horas ordinarias no equivalen a 8 por día.");bad=true}});if(name==="E12_OTRAS_5TA"&&data.length)note+=" · Se indicó que no hay otras rentas; revisar filas.";if(name==="E25_SCTR"&&data.length)note+=" · Se indicó que no hay SCTR; revisar filas.";rows.insertAdjacentHTML("beforeend","<tr><td>"+name+"</td><td>"+data.length+"</td><td class='"+(bad?"bad":"ok")+"'>"+(bad?"Revisar":"Leída")+"</td><td>"+note+"</td></tr>")});status.innerHTML="<span class='pill ok'>"+total+" filas leídas</span><span class='pill "+(errors.length?"bad":"ok")+"'>"+errors.length+" errores detectados</span><span class='pill'>Procesamiento local</span>";issues.innerHTML=errors.length?"<h4>Errores encontrados</h4><ul>"+errors.map(function(x){return "<li>"+x.replace(/</g,"&lt;")+"</li>"}).join("")+"</ul>":"<p style='color:#287D6B;font-weight:700'>No se detectaron errores básicos de estructura. Esto no certifica el cumplimiento de todas las reglas SUNAT.</p>"}catch(err){status.innerHTML="<span class='pill bad'>"+err.message+"</span>"}});
-</script></body></html>
+let loadedWorkbook=null,validationPassed=false;
+function getRows(name){return XLSX.utils.sheet_to_json(loadedWorkbook.Sheets[name],{header:1,defval:""}).slice(1).filter(r=>!blank(r))}
+function validateWorkbook(){
+ const errors=[],warnings=[],emp=getRows("EMPRESA")[0]||[],workers=getRows("TRABAJADORES"),jor=getRows("E14_JORNADA");
+ Object.keys(headers).forEach(name=>{
+  const ws=loadedWorkbook.Sheets[name];if(!ws){errors.push("Falta la hoja "+name);return}
+  const all=XLSX.utils.sheet_to_json(ws,{header:1,defval:""}),cols=(all[0]||[]).map(x=>clean(x).toUpperCase());
+  headers[name].filter(h=>!cols.includes(h)).forEach(h=>errors.push(name+": falta columna "+h));
+ });
+ if(!/^\d{11}$/.test(clean(emp[0])))errors.push("RUC inválido: debe tener 11 dígitos.");
+ if(!/^\d{6}$/.test(clean(emp[2])))errors.push("Periodo inválido: usa AAAAMM.");
+ if(!workers.length)errors.push("No hay trabajadores cargados.");
+ const seen=new Set(),jseen=new Set();
+ workers.forEach((r,i)=>{
+  const id=clean(r[0])+"|"+clean(r[1]);
+  if(!clean(r[0])||!clean(r[1])||!clean(r[2]))errors.push("TRABAJADORES fila "+(i+2)+": falta tipo, DNI o nombre.");
+  if(seen.has(id))errors.push("Trabajador duplicado: "+id);seen.add(id);
+  if(!/^\d{2}\/\d{2}\/\d{4}$/.test(clean(r[4])))errors.push("TRABAJADORES fila "+(i+2)+": fecha de ingreso inválida.");
+  if(/EJEMPLO|COMPLETAR|SEGÚN T-REGISTRO/i.test(r.map(clean).join(" ")))errors.push("TRABAJADORES fila "+(i+2)+": contiene datos de ejemplo.");
+ });
+ jor.forEach((r,i)=>{
+  const id=clean(r[0])+"|"+clean(r[1]);jseen.add(id);
+  [2,3,4,5,6,7,8,9,10].forEach(k=>{if(clean(r[k])!==""&&(!Number.isFinite(Number(r[k]))||Number(r[k])<0))errors.push("E14_JORNADA fila "+(i+2)+": valor numérico inválido.");});
+  if(Number(r[2])>31||Number(r[3])>360)errors.push("E14_JORNADA fila "+(i+2)+": días u horas fuera de rango.");
+  if([4,6,8,10].some(k=>Number(r[k])>59))errors.push("E14_JORNADA fila "+(i+2)+": minutos superiores a 59.");
+  if(Number(r[3])!==Number(r[2])*8)warnings.push("Jornada fila "+(i+2)+": horas distintas a 8 por día.");
+ });
+ workers.forEach(r=>{if(!jseen.has(clean(r[0])+"|"+clean(r[1])))errors.push("Falta jornada para DNI "+clean(r[1]));});
+ if(!getRows("E18_CONCEPTOS").length)warnings.push("No hay conceptos remunerativos.");
+ if(!getRows("E25_SCTR").length)warnings.push("No se han ingresado tasas SCTR; revisar si corresponde.");
+ validationPassed=errors.length===0;
+ document.getElementById("generateBtn").disabled=!validationPassed;
+ document.getElementById("status").innerHTML="<span class='pill "+(validationPassed?"ok":"bad")+"'>"+(validationPassed?"Validación superada":"Hay errores")+"</span><span class='pill'>"+workers.length+" trabajadores</span><span class='pill'>"+errors.length+" errores</span><span class='pill'>"+warnings.length+" advertencias</span>";
+ document.getElementById("issues").innerHTML=(errors.length?"<h4>Errores bloqueantes</h4><ul>"+errors.map(x=>"<li>"+x+"</li>").join("")+"</ul>":"<p class='ok'>Sin errores bloqueantes de estructura.</p>")+(warnings.length?"<h4>Advertencias</h4><ul>"+warnings.map(x=>"<li>"+x+"</li>").join("")+"</ul>":"");
+ return validationPassed;
+}
+function generateJOR(){
+ if(!validationPassed)return;
+ const emp=getRows("EMPRESA")[0],ruc=clean(emp[0]),period=clean(emp[2]);
+ const lines=getRows("E14_JORNADA").map(r=>[clean(r[0]).padStart(2,"0"),clean(r[1]),Number(r[3]||0),Number(r[4]||0),Number(r[5]||0)+Number(r[7]||0)+Number(r[9]||0),Number(r[6]||0)+Number(r[8]||0)+Number(r[10]||0)].join("|"));
+ const blob=new Blob([lines.join("\r\n")+"\r\n"],{type:"text/plain;charset=utf-8"}),a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download="0601"+period+ruc+".jor";a.click();URL.revokeObjectURL(a.href);
+}
+document.getElementById("file").addEventListener("change",async function(e){
+ const file=e.target.files[0];if(!file)return;
+ document.getElementById("status").innerHTML="";document.getElementById("rows").innerHTML="";document.getElementById("issues").innerHTML="";
+ document.getElementById("results").classList.remove("hidden");document.getElementById("generateBtn").disabled=true;validationPassed=false;
+ try{
+  loadedWorkbook=XLSX.read(await file.arrayBuffer(),{type:"array"});
+  Object.keys(headers).forEach(name=>{
+   const ws=loadedWorkbook.Sheets[name],data=ws?XLSX.utils.sheet_to_json(ws,{header:1,defval:""}).slice(1).filter(r=>!blank(r)):[];
+   document.getElementById("rows").insertAdjacentHTML("beforeend","<tr><td>"+name+"</td><td>"+data.length+"</td><td class='"+(ws?"ok":"bad")+"'>"+(ws?"Leída":"Falta")+"</td><td>"+(ws?"Pendiente de validación":"No se encontró la hoja")+"</td></tr>");
+  });
+  validateWorkbook();
+ }catch(err){document.getElementById("status").innerHTML="<span class='pill bad'>"+err.message+"</span>";}
+});
+document.getElementById("generateBtn").addEventListener("click",generateJOR);>
