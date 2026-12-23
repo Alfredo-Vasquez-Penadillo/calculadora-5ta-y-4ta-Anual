@@ -103,23 +103,26 @@ document.getElementById("file").addEventListener("change",async function(e){
 });
 document.getElementById("validateBtn").addEventListener("click",function(){if(loadedWorkbook)validateWorkbook();});
 function generateREM(){
- if(!validationPassed)return;
- const emp=getRows("EMPRESA")[0],ruc=clean(emp[0]),period=clean(emp[2]);
- const workers=getRows("TRABAJADORES"),concepts=getRows("E18_CONCEPTOS");
- const workerIds=new Set(workers.map(w=>clean(w[0]).padStart(2,"0")+"|"+clean(w[1])));
- const excluded=["0100","0200","0300","0400","0500","0600","0603","0604","0607","0610","0612","0616","0800","0802","0804","0806","0808"];
- const lines=[];
- concepts.forEach((c,i)=>{
-  const doc=clean(c[0]).padStart(2,"0"),dni=clean(c[1]),code=clean(c[2]).padStart(4,"0");
-  const dev=Number(c[4]||0),paid=Number(c[5]||0);
-  if(!workerIds.has(doc+"|"+dni))throw new Error("E18_CONCEPTOS fila "+(i+2)+": trabajador no existe en TRABAJADORES ("+dni+").");
-  if(!/^\\d{4}$/.test(code)||excluded.includes(code))throw new Error("E18_CONCEPTOS fila "+(i+2)+": código no permitido o inválido ("+code+").");
-  if(!Number.isFinite(dev)||!Number.isFinite(paid)||dev<0||paid<0)throw new Error("E18_CONCEPTOS fila "+(i+2)+": importes inválidos.");
-  lines.push([doc,dni,code,dev.toFixed(2),paid.toFixed(2)].join("|")+"|");
- });
- if(!lines.length){alert("No hay conceptos para exportar. Completa E18_CONCEPTOS con los ingresos, descuentos y tributos del periodo.");return;}
- const blob=new Blob([lines.join("\\r\\n")+"\\r\\n"],{type:"text/plain;charset=utf-8"}),a=document.createElement("a");
- a.href=URL.createObjectURL(blob);a.download="0601"+period+ruc+".rem";a.click();URL.revokeObjectURL(a.href);
+ if(!validationPassed){alert("Primero debes validar la plantilla.");return;}
+ try{
+  const emp=getRows("EMPRESA")[0],ruc=clean(emp[0]),period=clean(emp[2]);
+  const concepts=getRows("E18_CONCEPTOS");
+  const workerIds=new Set(getRows("TRABAJADORES").map(w=>clean(w[0]).padStart(2,"0")+"|"+clean(w[1])));
+  const lines=[];
+  concepts.forEach((c,i)=>{
+   const doc=clean(c[0]).padStart(2,"0"),dni=clean(c[1]),code=clean(c[2]).padStart(4,"0");
+   const dev=Number(c[4]||0),paid=Number(c[5]||0);
+   if(!workerIds.has(doc+"|"+dni))throw new Error("E18_CONCEPTOS fila "+(i+2)+": trabajador no existe en TRABAJADORES ("+dni+").");
+   if(!/^\d{4}$/.test(code))throw new Error("E18_CONCEPTOS fila "+(i+2)+": código PLAME inválido ("+code+").");
+   if(!Number.isFinite(dev)||!Number.isFinite(paid)||dev<0||paid<0)throw new Error("E18_CONCEPTOS fila "+(i+2)+": importes inválidos.");
+   lines.push([doc,dni,code,dev.toFixed(2),paid.toFixed(2)].join("|")+"|");
+  });
+  if(!lines.length)throw new Error("No hay conceptos en E18_CONCEPTOS. Registra los ingresos y descuentos antes de generar el .rem.");
+  const blob=new Blob([lines.join("\r\n")+"\r\n"],{type:"text/plain;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="0601"+period+ruc+".rem";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+ }catch(err){alert("No se pudo generar el TXT REM: "+err.message);}
 }
 document.getElementById("generateBtn").addEventListener("click",generateJOR);
 document.getElementById("generateRemBtn").addEventListener("click",generateREM);
