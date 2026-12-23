@@ -79,7 +79,7 @@ function validateWorkbook(){
 function generateJOR(){
  if(!validationPassed)return;
  const emp=getRows("EMPRESA")[0],ruc=clean(emp[0]),period=clean(emp[2]);
- const lines=getRows("E14_JORNADA").map(r=>[clean(r[0]).padStart(2,"0"),clean(r[1]),Number(r[3]||0),Number(r[4]||0),Number(r[5]||0)+Number(r[7]||0)+Number(r[9]||0),Number(r[6]||0)+Number(r[8]||0)+Number(r[10]||0)].join("|"));
+ const lines=getRows("E14_JORNADA").map(r=>[clean(r[0]).padStart(2,"0"),clean(r[1]),Number(r[3]||0),Number(r[4]||0),Number(r[5]||0)+Number(r[7]||0)+Number(r[9]||0),Number(r[6]||0)+Number(r[8]||0)+Number(r[10]||0)].join("|")+"|");
  const blob=new Blob([lines.join("\r\n")+"\r\n"],{type:"text/plain;charset=utf-8"}),a=document.createElement("a");
  a.href=URL.createObjectURL(blob);a.download="0601"+period+ruc+".jor";a.click();URL.revokeObjectURL(a.href);
 }
