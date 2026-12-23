@@ -4,7 +4,7 @@
 <section class="card"><div class="steps"><div class="step"><b>01 · Plantilla</b>Descarga y completa el Excel.</div><div class="step"><b>02 · Carga</b>Selecciona el archivo .xlsx.</div><div class="step"><b>03 · Validación</b>Revisa errores y advertencias.</div><div class="step"><b>04 · TXT</b>Preparación de archivos PLAME.</div></div></section>
 <section class="card"><h2>1. Plantilla maestra ALVAPEN</h2><p class="muted">Descarga el libro con un ejemplo en la primera fila de datos de las hojas principales. Cada encabezado incluye un comentario con instrucciones y formato esperado.</p><button id="templateBtn">Descargar plantilla Excel</button><div class="notice">IMPORTANTE: la primera fila de datos marcada como ejemplo es ficticia y debe eliminarse antes de cargar el Excel. Completa los campos con información del T-Registro y del periodo. Las hojas E12_OTRAS_5TA y E25_SCTR se dejan sin ejemplos porque indicaste que no existen otras rentas ni SCTR. Los códigos PLAME deben verificarse con el catálogo oficial vigente.</div></section>
 <section class="card"><h2>2. Subir plantilla completada</h2><div class="drop"><strong>Selecciona tu archivo Excel</strong><br><span class="muted">El archivo se procesa localmente en tu navegador; no se envía a un servidor.</span><br><input type="file" id="file" accept=".xlsx,.xls"></div><div class="actions"><button id="validateBtn" disabled>Validar plantilla</button></div><div id="status" class="status"></div><div id="results" class="hidden"><h3>Resumen de validación</h3><div class="scroll"><table><thead><tr><th>Hoja</th><th>Registros</th><th>Estado</th><th>Observaciones</th></tr></thead><tbody id="rows"></tbody></table></div><div id="issues"></div></div></section>
-<section class="card"><h2>3. Generación de archivos TXT</h2><p>Después de validar, podrás generar el archivo TXT de jornada laboral (.jor).</p><div class="notice">La exportación .jor utiliza la Estructura 14 del Anexo 3: tipo de documento, número, horas ordinarias, minutos ordinarios, horas de sobretiempo y minutos de sobretiempo, separados por |. El archivo .rem exporta los conceptos ingresados en E18_CONCEPTOS con montos devengados y pagados/descontados. Debes completar todos los conceptos del periodo y verificar sus códigos con la Tabla 22.</div><div class="actions"><button id="generateBtn" disabled>Generar TXT jornada (.jor)</button><button id="generateRemBtn" disabled>Generar TXT remuneraciones (.rem)</button><button class="secondary" onclick="location.href='./index.html'">Volver al portal</button></div></section></main><footer>ALVAPEN · La validación local no sustituye la revisión de la información fuente ni la validación final del aplicativo PDT PLAME.</footer>
+<section class="card"><h2>3. Generación de archivos TXT</h2><p>Después de validar, podrás generar el archivo TXT de jornada laboral (.jor).</p><div class="notice">La exportación .jor utiliza la Estructura 14 del Anexo 3: tipo de documento, número, horas ordinarias, minutos ordinarios, horas de sobretiempo y minutos de sobretiempo, separados por |. El archivo .rem exporta los conceptos ingresados en E18_CONCEPTOS con montos devengados y pagados/descontados. Debes completar todos los conceptos del periodo y verificar sus códigos con la Tabla 22.</div><div class="actions"><button id="generateBtn" disabled>Generar TXT jornada (.jor)</button><button id="generateRemBtn" disabled>Preparar TXT remuneraciones (.rem)</button><div id="remDownload" class="muted" style="margin-top:10px"></div><button class="secondary" onclick="location.href='./index.html'">Volver al portal</button></div></section></main><footer>ALVAPEN · La validación local no sustituye la revisión de la información fuente ni la validación final del aplicativo PDT PLAME.</footer>
 <script>
 const schemas={TRABAJADORES:["TIPO_DOC","NUM_DOC","APELLIDOS_NOMBRES","TIPO_TRABAJADOR","FECHA_INGRESO","FECHA_CESE","REGIMEN_PENSIONARIO","CUSPP","REGIMEN_SALUD","CENTRO_COSTO","TIPO_COMISION_AFP"],E14_JORNADA:["TIPO_DOC","NUM_DOC","DIAS_LABORADOS","HORAS_ORDINARIAS","MINUTOS_ORDINARIOS","HORAS_25","MINUTOS_25","HORAS_35","MINUTOS_35","OTRAS_HORAS","OTROS_MINUTOS"],E15_DIAS:["TIPO_DOC","NUM_DOC","COD_TIPO_DIA","CANTIDAD_DIAS","FECHA_INICIO","FECHA_FIN"],E18_CONCEPTOS:["TIPO_DOC","NUM_DOC","COD_CONCEPTO_PLAME","DESCRIPCION","MONTO_DEVENGADO","MONTO_PAGADO_DESCONTADO"],E12_OTRAS_5TA:["TIPO_DOC","NUM_DOC","RUC_OTRO_EMPLEADOR","PERIODO_ORIGEN","REMUNERACION","RETENCION","REGULARIZACION"],E25_SCTR:["TIPO_DOC","NUM_DOC","TASA_SCTR_ESSALUD","TASA_SCTR_IES"],E26_CONDICIONES:["TIPO_DOC","NUM_DOC","ASEGURA_TU_PENSION","+VIDA","FDSA_RETENCION","DOMICILIADO"]};
 const headers=Object.assign({EMPRESA:["RUC","RAZON_SOCIAL","PERIODO","VERSION_PLAME","TIPO_DECLARACION"]},schemas);
@@ -104,6 +104,8 @@ document.getElementById("file").addEventListener("change",async function(e){
 document.getElementById("validateBtn").addEventListener("click",function(){if(loadedWorkbook)validateWorkbook();});
 function generateREM(){
  if(!validationPassed){alert("Primero debes validar la plantilla.");return;}
+ const out=document.getElementById("remDownload");
+ out.innerHTML="";
  try{
   const emp=getRows("EMPRESA")[0],ruc=clean(emp[0]),period=clean(emp[2]);
   const concepts=getRows("E18_CONCEPTOS");
@@ -117,12 +119,14 @@ function generateREM(){
    if(!Number.isFinite(dev)||!Number.isFinite(paid)||dev<0||paid<0)throw new Error("E18_CONCEPTOS fila "+(i+2)+": importes inválidos.");
    lines.push([doc,dni,code,dev.toFixed(2),paid.toFixed(2)].join("|")+"|");
   });
-  if(!lines.length)throw new Error("No hay conceptos en E18_CONCEPTOS. Registra los ingresos y descuentos antes de generar el .rem.");
+  if(!lines.length)throw new Error("No hay conceptos en E18_CONCEPTOS.");
   const blob=new Blob([lines.join("\r\n")+"\r\n"],{type:"text/plain;charset=utf-8"});
-  const url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download="0601"+period+ruc+".rem";document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1500);
- }catch(err){alert("No se pudo generar el TXT REM: "+err.message);}
+  const url=URL.createObjectURL(blob),name="0601"+period+ruc+".rem";
+  const a=document.createElement("a");a.href=url;a.download=name;a.textContent="Descargar "+name;a.style.cssText="display:inline-block;margin:8px 0;padding:10px 14px;background:#163A5F;color:#fff;border-radius:8px;text-decoration:none;font-weight:700";
+  out.appendChild(document.createTextNode("Archivo preparado ("+lines.length+" registros). "));
+  out.appendChild(a);
+  out.appendChild(document.createTextNode(" Pulsa el enlace para descargarlo."));
+ }catch(err){out.textContent="No se pudo preparar el TXT REM: "+err.message;out.style.color="#B54747";}
 }
 document.getElementById("generateBtn").addEventListener("click",generateJOR);
 document.getElementById("generateRemBtn").addEventListener("click",generateREM);
