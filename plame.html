@@ -128,7 +128,7 @@ function generateREM(){
   });
  });
  if(!lines.length){alert("No hay conceptos para exportar. Revisa E18_CONCEPTOS.");return;}
- const blob=new Blob([lines.join("\\r\\n")+"\\r\\n"],{type:"text/plain;charset=utf-8"}),a=document.createElement("a");
+ const blob=new Blob([lines.join("\r\n")+"\r\n"],{type:"text/plain;charset=utf-8"}),a=document.createElement("a");
  a.href=URL.createObjectURL(blob);a.download="0601"+period+ruc+".rem";a.click();URL.revokeObjectURL(a.href);
 }
 document.getElementById("generateBtn").addEventListener("click",generateJOR);
