@@ -71,7 +71,7 @@ function validateWorkbook(){
  workers.forEach(r=>{if(!jseen.has(clean(r[0])+"|"+clean(r[1])))errors.push("Falta jornada para DNI "+clean(r[1]));});
  if(!getRows("E18_CONCEPTOS").length)warnings.push("No hay conceptos remunerativos.");
  if(!getRows("E25_SCTR").length)warnings.push("No se han ingresado tasas SCTR; revisar si corresponde.");
- const afpPending=workers.filter(r=>/SPP/i.test(clean(r[6]))&&!["FLUJO","SALDO"].includes(clean(r[10]).toUpperCase())).length;
+ const afpPending=workers.filter(r=>/SPP/i.test(clean(r[6]))&&!["FLUJO","SALDO","MIXTA"].includes(clean(r[10]).toUpperCase())).length;
  if(afpPending)warnings.push(afpPending+" trabajador(es) AFP sin tipo de comisión. Esto no bloquea la validación ni la exportación .jor; se debe confirmar antes de calcular descuentos AFP.");
  validationPassed=errors.length===0;
  document.getElementById("generateBtn").disabled=!validationPassed;
