@@ -4,9 +4,9 @@
 <section class="card"><div class="steps"><div class="step"><b>01 · Plantilla</b>Descarga y completa el Excel.</div><div class="step"><b>02 · Carga</b>Selecciona el archivo .xlsx.</div><div class="step"><b>03 · Validación</b>Revisa errores y advertencias.</div><div class="step"><b>04 · TXT</b>Preparación de archivos PLAME.</div></div></section>
 <section class="card"><h2>1. Plantilla maestra ALVAPEN</h2><p class="muted">Descarga el libro con un ejemplo en la primera fila de datos de las hojas principales. Cada encabezado incluye un comentario con instrucciones y formato esperado.</p><button id="templateBtn">Descargar plantilla Excel</button><div class="notice">IMPORTANTE: la primera fila de datos marcada como ejemplo es ficticia y debe eliminarse antes de cargar el Excel. Completa los campos con información del T-Registro y del periodo. Las hojas E12_OTRAS_5TA y E25_SCTR se dejan sin ejemplos porque indicaste que no existen otras rentas ni SCTR. Los códigos PLAME deben verificarse con el catálogo oficial vigente.</div></section>
 <section class="card"><h2>2. Subir plantilla completada</h2><div class="drop"><strong>Selecciona tu archivo Excel</strong><br><span class="muted">El archivo se procesa localmente en tu navegador; no se envía a un servidor.</span><br><input type="file" id="file" accept=".xlsx,.xls"></div><div class="actions"><button id="validateBtn" disabled>Validar plantilla</button></div><div id="status" class="status"></div><div id="results" class="hidden"><h3>Resumen de validación</h3><div class="scroll"><table><thead><tr><th>Hoja</th><th>Registros</th><th>Estado</th><th>Observaciones</th></tr></thead><tbody id="rows"></tbody></table></div><div id="issues"></div></div></section>
-<section class="card"><h2>3. Generación de archivos TXT</h2><p>Después de validar, podrás generar el archivo TXT de jornada laboral (.jor).</p><div class="notice">La exportación .jor utiliza la Estructura 14 del Anexo 3: tipo de documento, número, horas ordinarias, minutos ordinarios, horas de sobretiempo y minutos de sobretiempo, separados por |. Los archivos .rem, .tas y otros se habilitarán cuando se complete su mapeo oficial.</div><div class="actions"><button id="generateBtn" disabled>Generar TXT jornada (.jor)</button><button class="secondary" onclick="location.href='./index.html'">Volver al portal</button></div></section></main><footer>ALVAPEN · La validación local no sustituye la revisión de la información fuente ni la validación final del aplicativo PDT PLAME.</footer>
+<section class="card"><h2>3. Generación de archivos TXT</h2><p>Después de validar, podrás generar el archivo TXT de jornada laboral (.jor).</p><div class="notice">La exportación .jor utiliza la Estructura 14 del Anexo 3: tipo de documento, número, horas ordinarias, minutos ordinarios, horas de sobretiempo y minutos de sobretiempo, separados por |. Los archivos .rem, .tas y otros se habilitarán cuando se complete su mapeo oficial.</div><div class="actions"><button id="generateBtn" disabled>Generar TXT jornada (.jor)</button><button id="generateRemBtn" disabled>Generar TXT remuneraciones y AFP (.rem)</button><button class="secondary" onclick="location.href='./index.html'">Volver al portal</button></div></section></main><footer>ALVAPEN · La validación local no sustituye la revisión de la información fuente ni la validación final del aplicativo PDT PLAME.</footer>
 <script>
-const schemas={TRABAJADORES:["TIPO_DOC","NUM_DOC","APELLIDOS_NOMBRES","TIPO_TRABAJADOR","FECHA_INGRESO","FECHA_CESE","REGIMEN_PENSIONARIO","CUSPP","REGIMEN_SALUD","CENTRO_COSTO"],E14_JORNADA:["TIPO_DOC","NUM_DOC","DIAS_LABORADOS","HORAS_ORDINARIAS","MINUTOS_ORDINARIOS","HORAS_25","MINUTOS_25","HORAS_35","MINUTOS_35","OTRAS_HORAS","OTROS_MINUTOS"],E15_DIAS:["TIPO_DOC","NUM_DOC","COD_TIPO_DIA","CANTIDAD_DIAS","FECHA_INICIO","FECHA_FIN"],E18_CONCEPTOS:["TIPO_DOC","NUM_DOC","COD_CONCEPTO_PLAME","DESCRIPCION","MONTO"],E12_OTRAS_5TA:["TIPO_DOC","NUM_DOC","RUC_OTRO_EMPLEADOR","PERIODO_ORIGEN","REMUNERACION","RETENCION","REGULARIZACION"],E25_SCTR:["TIPO_DOC","NUM_DOC","TASA_SCTR_ESSALUD","TASA_SCTR_IES"],E26_CONDICIONES:["TIPO_DOC","NUM_DOC","ASEGURA_TU_PENSION","+VIDA","FDSA_RETENCION","DOMICILIADO"]};
+const schemas={TRABAJADORES:["TIPO_DOC","NUM_DOC","APELLIDOS_NOMBRES","TIPO_TRABAJADOR","FECHA_INGRESO","FECHA_CESE","REGIMEN_PENSIONARIO","CUSPP","REGIMEN_SALUD","CENTRO_COSTO","TIPO_COMISION_AFP"],E14_JORNADA:["TIPO_DOC","NUM_DOC","DIAS_LABORADOS","HORAS_ORDINARIAS","MINUTOS_ORDINARIOS","HORAS_25","MINUTOS_25","HORAS_35","MINUTOS_35","OTRAS_HORAS","OTROS_MINUTOS"],E15_DIAS:["TIPO_DOC","NUM_DOC","COD_TIPO_DIA","CANTIDAD_DIAS","FECHA_INICIO","FECHA_FIN"],E18_CONCEPTOS:["TIPO_DOC","NUM_DOC","COD_CONCEPTO_PLAME","DESCRIPCION","MONTO"],E12_OTRAS_5TA:["TIPO_DOC","NUM_DOC","RUC_OTRO_EMPLEADOR","PERIODO_ORIGEN","REMUNERACION","RETENCION","REGULARIZACION"],E25_SCTR:["TIPO_DOC","NUM_DOC","TASA_SCTR_ESSALUD","TASA_SCTR_IES"],E26_CONDICIONES:["TIPO_DOC","NUM_DOC","ASEGURA_TU_PENSION","+VIDA","FDSA_RETENCION","DOMICILIADO"]};
 const headers=Object.assign({EMPRESA:["RUC","RAZON_SOCIAL","PERIODO","VERSION_PLAME","TIPO_DECLARACION"]},schemas);
 const help={
 EMPRESA:["RUC de 11 dígitos del empleador. Ej.: 20123456789 (referencial).","Razón social tal como figura en SUNAT. Ej.: EMPRESA DE EJEMPLO S.A.C.","Periodo AAAAMM. Ej.: 202612.","Versión del PDT PLAME usada. Consigna la versión instalada; no inventar.","Tipo de declaración según las opciones del PDT PLAME; verificar antes de consignar."],
@@ -18,6 +18,7 @@ E12_OTRAS_5TA:["Tipo de documento del trabajador.","Número de documento del tra
 E25_SCTR:["Tipo de documento del trabajador.","Número de documento del trabajador.","Tasa SCTR EsSalud según póliza, si corresponde.","Tasa SCTR IES según póliza, si corresponde."],
 E26_CONDICIONES:["Tipo de documento del trabajador.","Número de documento del trabajador.","Dato/código de Asegura tu Pensión según catálogo PLAME.","Dato/código de +Vida según corresponda.","Dato/código de FDSA/retención según corresponda.","Condición de domiciliado según catálogo PLAME."]
 };
+help.TRABAJADORES.push("Para afiliados AFP, selecciona FLUJO si tiene comisión sobre remuneración o SALDO si tiene comisión sobre fondo. Verificar con constancia/estado de cuenta AFP; no asumir.");
 const examples={
 EMPRESA:["20123456789","EMPRESA DE EJEMPLO S.A.C.","202612","(COMPLETAR)","(COMPLETAR)"],
 TRABAJADORES:["1","12345678","TRABAJADOR DE EJEMPLO","(SEGÚN T-REGISTRO)","01/12/2026","","(SEGÚN T-REGISTRO)","","(SEGÚN T-REGISTRO)",""],
@@ -70,8 +71,10 @@ function validateWorkbook(){
  workers.forEach(r=>{if(!jseen.has(clean(r[0])+"|"+clean(r[1])))errors.push("Falta jornada para DNI "+clean(r[1]));});
  if(!getRows("E18_CONCEPTOS").length)warnings.push("No hay conceptos remunerativos.");
  if(!getRows("E25_SCTR").length)warnings.push("No se han ingresado tasas SCTR; revisar si corresponde.");
+ workers.forEach((r,i)=>{if(/SPP/i.test(clean(r[6]))&&!["FLUJO","SALDO"].includes(clean(r[10]).toUpperCase()))errors.push("TRABAJADORES fila "+(i+2)+": selecciona TIPO_COMISION_AFP (FLUJO o SALDO) para calcular AFP.");});
  validationPassed=errors.length===0;
  document.getElementById("generateBtn").disabled=!validationPassed;
+ document.getElementById("generateRemBtn").disabled=!validationPassed;
  document.getElementById("status").innerHTML="<span class='pill "+(validationPassed?"ok":"bad")+"'>"+(validationPassed?"Validación superada":"Hay errores")+"</span><span class='pill'>"+workers.length+" trabajadores</span><span class='pill'>"+errors.length+" errores</span><span class='pill'>"+warnings.length+" advertencias</span>";
  document.getElementById("issues").innerHTML=(errors.length?"<h4>Errores bloqueantes</h4><ul>"+errors.map(x=>"<li>"+x+"</li>").join("")+"</ul>":"<p class='ok'>Sin errores bloqueantes de estructura.</p>")+(warnings.length?"<h4>Advertencias</h4><ul>"+warnings.map(x=>"<li>"+x+"</li>").join("")+"</ul>":"");
  return validationPassed;
@@ -98,5 +101,36 @@ document.getElementById("file").addEventListener("change",async function(e){
  }catch(err){document.getElementById("status").innerHTML="<span class='pill bad'>"+err.message+"</span>";}
 });
 document.getElementById("validateBtn").addEventListener("click",function(){if(loadedWorkbook)validateWorkbook();});
+function generateREM(){
+ if(!validationPassed)return;
+ const emp=getRows("EMPRESA")[0],ruc=clean(emp[0]),period=clean(emp[2]);
+ const workers=getRows("TRABAJADORES"),concepts=getRows("E18_CONCEPTOS");
+ const byId=new Map();
+ workers.forEach(w=>byId.set(clean(w[0])+"|"+clean(w[1]),w));
+ const lines=[];
+ concepts.forEach(c=>{
+  const doc=clean(c[0]).padStart(2,"0"),dni=clean(c[1]),code=clean(c[2]).padStart(4,"0"),amount=Number(c[4]||0);
+  if(!Number.isFinite(amount)||amount<0)throw new Error("Monto inválido en E18_CONCEPTOS para "+dni);
+  lines.push([doc,dni,code,amount.toFixed(2),amount.toFixed(2)].join("|")+"|");
+ });
+ workers.forEach(w=>{
+  if(!/SPP/i.test(clean(w[6])))return;
+  const doc=clean(w[0]).padStart(2,"0"),dni=clean(w[1]),scheme=clean(w[10]).toUpperCase();
+  const base=concepts.filter(c=>clean(c[0])+"|"+clean(c[1])===clean(w[0])+"|"+dni&&["0121"].includes(clean(c[2]))).reduce((a,c)=>a+Number(c[4]||0),0);
+  if(base<=0)return;
+  const insuranceBase=Math.min(base,12732.70);
+  const afp=clean(w[6]).toUpperCase();
+  const commissionRates={ "SPP HABITAT":0.0147,"SPP INTEGRA":0.0155,"SPP PRIMA":0.0160,"SPP PROFUTURO":0.0169 };
+  const commission=scheme==="FLUJO"?base*(commissionRates[afp]||0):0;
+  const premium=insuranceBase*0.0137,mandatory=base*0.10;
+  [[ "0601",commission ],["0606",premium],["0608",mandatory]].forEach(x=>{
+   if(x[1]>0)lines.push([doc,dni,x[0],"",x[1].toFixed(2)].join("|")+"|");
+  });
+ });
+ if(!lines.length){alert("No hay conceptos para exportar. Revisa E18_CONCEPTOS.");return;}
+ const blob=new Blob([lines.join("\\r\\n")+"\\r\\n"],{type:"text/plain;charset=utf-8"}),a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download="0601"+period+ruc+".rem";a.click();URL.revokeObjectURL(a.href);
+}
 document.getElementById("generateBtn").addEventListener("click",generateJOR);
+document.getElementById("generateRemBtn").addEventListener("click",generateREM);
 </script>
