@@ -31,7 +31,7 @@ document.getElementById("templateBtn").onclick=function(){
   const data=[headers[n]];
   if(examples[n])data.push(examples[n]);
   const ws=XLSX.utils.aoa_to_sheet(data);
-  headers[n].forEach(function(h,i){const cell=XLSX.utils.encode_cell({r:0,c:i});if(!ws[cell])ws[cell]={t:"s",v:h};ws[cell].c=[{a:"ALVAPEN",t:help[n][i]}];});
+  headers[n].forEach(function(h,i){const cell=XLSX.utils.encode_cell({r:0,c:i});if(!ws[cell])ws[cell]={t:"s",v:h};ws[cell].c=[{a:"ALVAPEN",t:help[n][i],hidden:true}];});
   if(examples[n]){const cell=XLSX.utils.encode_cell({r:1,c:0});if(ws[cell])ws[cell].s={font:{bold:true,color:{rgb:"C00000"}}};}
   ws["!cols"]=headers[n].map(function(h,i){return {wch:Math.max(18,Math.min(38,h.length+5))}});
   ws["!freeze"]={xSplit:0,ySplit:1};
