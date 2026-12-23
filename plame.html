@@ -115,7 +115,7 @@ function generateREM(){
    const doc=clean(c[0]).padStart(2,"0"),dni=clean(c[1]),code=clean(c[2]).padStart(4,"0");
    const dev=Number(c[4]||0),paid=Number(c[5]||0);
    if(!workerIds.has(doc+"|"+dni))throw new Error("E18_CONCEPTOS fila "+(i+2)+": trabajador no existe en TRABAJADORES ("+dni+").");
-   if(!/^\d{4}$/.test(code))throw new Error("E18_CONCEPTOS fila "+(i+2)+": código PLAME inválido ("+code+").");
+   if(!/^\d{4}$/.test(code)||["0100","0200","0300","0400","0500","0600","0603","0604","0607","0610","0612","0616","0800","0802","0804","0806","0808"].includes(code))throw new Error("E18_CONCEPTOS fila "+(i+2)+": código no permitido para importación E18 (.rem): "+code+". El código 0607 (ONP) lo determina PLAME según T-Registro.");
    if(!Number.isFinite(dev)||!Number.isFinite(paid)||dev<0||paid<0)throw new Error("E18_CONCEPTOS fila "+(i+2)+": importes inválidos.");
    lines.push([doc,dni,code,dev.toFixed(2),paid.toFixed(2)].join("|")+"|");
   });
