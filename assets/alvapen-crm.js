@@ -3,6 +3,7 @@
   const setupNotice = document.getElementById("setupNotice");
   const loginPanel = document.getElementById("loginPanel");
   const appPanel = document.getElementById("appPanel");
+  const passwordResetPanel = document.getElementById("passwordResetPanel");
   const loginError = document.getElementById("loginError");
   const toast = document.getElementById("toast");
   const state = { db: null, user: null, members: [], clients: [], tasks: [] };
@@ -198,6 +199,7 @@
   async function showApp(session) {
     state.user = session.user;
     loginPanel.classList.add("hidden");
+    passwordResetPanel.classList.add("hidden");
     appPanel.classList.remove("hidden");
     document.getElementById("signOut").classList.remove("hidden");
     document.getElementById("who").textContent = session.user.email || "Cuenta del estudio";
@@ -218,6 +220,14 @@
     } catch (error) {
       showToast(`No pude cargar el CRM: ${error.message || "revisa Supabase y las políticas RLS"}`);
     }
+  }
+
+  function showPasswordReset(session) {
+    state.user = session.user;
+    loginPanel.classList.add("hidden");
+    appPanel.classList.add("hidden");
+    passwordResetPanel.classList.remove("hidden");
+    document.getElementById("signOut").classList.add("hidden");
   }
 
   async function updateTaskStatus(id, status, button) {
@@ -339,6 +349,57 @@
   });
 
 
+  document.getElementById("resetPasswordButton").addEventListener("click", async () => {
+    loginError.textContent = "";
+    const emailInput = document.getElementById("email");
+    const email = emailInput.value.trim();
+    if (!email || !emailInput.checkValidity()) {
+      loginError.textContent = "Escribe un correo válido para recuperar el acceso.";
+      emailInput.focus();
+      return;
+    }
+    const button = document.getElementById("resetPasswordButton");
+    setBusy(button, true, "Enviando…");
+    const { error } = await state.db.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}${window.location.pathname}`
+    });
+    setBusy(button, false);
+    if (error) {
+      const message = error.message || "";
+      loginError.textContent = /rate limit|too many|security purposes|email rate/i.test(message)
+        ? "Espera un minuto antes de volver a pedir un correo."
+        : `No pude enviar el correo: ${message}`;
+      return;
+    }
+    showToast("Te envié un enlace para crear tu contraseña. Revisa tu correo.");
+  });
+
+  document.getElementById("passwordResetForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const resetError = document.getElementById("passwordResetError");
+    resetError.textContent = "";
+    const password = document.getElementById("newPassword").value;
+    const confirmation = document.getElementById("confirmPassword").value;
+    if (password.length < 8) {
+      resetError.textContent = "Usa una contraseña de al menos 8 caracteres.";
+      return;
+    }
+    if (password !== confirmation) {
+      resetError.textContent = "Las contraseñas no coinciden.";
+      return;
+    }
+    const button = document.getElementById("savePasswordButton");
+    setBusy(button, true, "Guardando…");
+    const { data, error } = await state.db.auth.updateUser({ password });
+    setBusy(button, false);
+    if (error) {
+      resetError.textContent = `No pude guardar la contraseña: ${error.message}`;
+      return;
+    }
+    showToast("Contraseña guardada.");
+    if (data.user) await showApp({ user: data.user });
+  });
+
   document.getElementById("signOut").addEventListener("click", async () => {
     await state.db.auth.signOut();
     location.reload();
@@ -357,10 +418,12 @@
     state.db = window.supabase.createClient(config.supabaseUrl, config.publishableKey);
     state.db.auth.getSession().then(({ data, error }) => {
       if (error || !data.session) loginPanel.classList.remove("hidden");
+      else if (window.location.hash.includes("type=recovery")) showPasswordReset(data.session);
       else void showApp(data.session);
     });
-    state.db.auth.onAuthStateChange((_event, session) => {
-      if (session) void showApp(session);
+    state.db.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY" && session) showPasswordReset(session);
+      else if (session) void showApp(session);
       else {
         state.user = null;
         appPanel.classList.add("hidden");
