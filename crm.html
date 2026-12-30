@@ -16,6 +16,7 @@
     .task-list{padding:0 15px 10px}.task{display:grid;grid-template-columns:19px 1fr auto;gap:9px;align-items:start;border-top:1px solid #f0f2f5;padding:11px 0}.task-check{width:17px;height:17px;border:1px solid #c8d2dc;background:white;border-radius:5px;color:white;padding:0;line-height:15px;font-size:11px}.task-check.done{background:var(--green);border-color:var(--green)}.task-title{font-size:10px;font-weight:800}.task-meta{font-size:9px;color:var(--muted);margin-top:3px}.task.done .task-title{text-decoration:line-through;color:#99a3ad}.priority{font-size:8px;font-weight:850;border-radius:99px;padding:4px 6px;background:#f1f3f5;color:#778391}.priority.high{color:var(--red);background:#fbefef}.priority.normal{color:var(--amber);background:#fff5e2}.due-list{padding:0 15px 9px}.due{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #f0f2f5}.due b{display:block;font-size:10px}.due small{display:block;color:var(--muted);font-size:9px;margin-top:2px}.due-date{color:var(--navy);font-size:10px;font-weight:850;white-space:nowrap}.empty{padding:20px 15px;color:var(--muted);font-size:11px;text-align:center}.team-note{font-size:10px;color:var(--muted);padding:0 16px 15px}.toast{position:fixed;right:18px;bottom:18px;padding:11px 14px;border-radius:9px;background:var(--navy);color:white;font-size:11px;box-shadow:0 10px 30px #142c4430;z-index:8}.modal{width:min(480px,calc(100% - 30px));border:0;border-radius:15px;padding:20px;box-shadow:0 20px 70px #142c4440}.modal::backdrop{background:#142c4470}.modal h2{font-size:16px;color:var(--navy);margin:0}.modal-top{display:flex;justify-content:space-between;align-items:center}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.close{border:0;border-radius:7px;background:#f1f4f6;color:#65778a;font-size:18px;width:28px;height:28px}
     @media(max-width:760px){.wrap{padding:0 14px}.metrics{grid-template-columns:1fr 1fr;gap:8px}.grid{grid-template-columns:1fr}.head{display:block}.head .btn{margin-top:12px}.top-in{height:58px}.who{display:none}h1{font-size:23px}.panel-head{align-items:flex-start}}
   </style>
+  <link rel="stylesheet" href="./assets/alvapen-workspace.css?v=1">
 </head>
 <body>
   <header class="top"><div class="wrap top-in"><div class="brand"><span class="mark">A</span><span>ALVAPEN <span style="font-size:10px;font-weight:650;letter-spacing:0;color:#8291a0">· CRM DEL ESTUDIO</span></span></div><div class="top-right"><a class="btn" href="./">Portal de herramientas</a><span class="who" id="who"></span><button class="btn hidden" id="signOut">Cerrar sesión</button></div></div></header>
@@ -35,17 +36,61 @@
       </form>
     </section>
     <section class="hidden" id="appPanel">
-      <div class="head"><div><div class="eyebrow" id="today"></div><h1>Resumen del estudio</h1><p class="sub">Clientes, tareas y próximos vencimientos de tu equipo.</p></div><div><button class="btn" id="inviteInfo">Administrar equipo</button> <button class="btn primary" id="newClient">＋ Nuevo cliente</button></div></div>
-      <section class="metrics"><article class="metric"><small>Clientes activos</small><strong id="activeCount">0</strong></article><article class="metric"><small>Tareas abiertas</small><strong id="openCount">0</strong></article><article class="metric"><small>Vencen esta semana</small><strong id="weekCount">0</strong></article><article class="metric"><small>Integraciones</small><strong>Por configurar</strong></article></section>
-      <div class="grid">
-        <div>
-          <section class="panel"><div class="panel-head"><div><h2>Clientes</h2><p>Registros del estudio</p></div><input class="search" type="search" id="clientSearch" placeholder="Buscar razón social o RUC" aria-label="Buscar clientes"></div><div class="table-wrap"><table><thead><tr><th>CLIENTE</th><th>RUC</th><th>RÉGIMEN</th><th>RESPONSABLE</th><th>ESTADO</th></tr></thead><tbody id="clientRows"></tbody></table><div class="empty hidden" id="noClients">Todavía no hay clientes registrados.</div></div></section>
-          <section class="panel"><div class="panel-head"><div><h2>Tareas del equipo</h2><p>Marca una tarea como terminada al completarla.</p></div><button class="btn" id="newTask">＋ Nueva tarea</button></div><div class="task-list" id="taskRows"></div><div class="empty hidden" id="noTasks">No hay tareas abiertas.</div></section>
-        </div>
-        <div>
-          <section class="panel"><div class="panel-head"><div><h2>Próximos vencimientos</h2><p>Tareas abiertas ordenadas por fecha</p></div></div><div class="due-list" id="dueRows"></div><div class="empty hidden" id="noDue">No hay vencimientos próximos.</div></section>
-          <section class="panel"><div class="panel-head"><div><h2>Herramientas ALVAPEN</h2><p>Accesos del estudio</p></div></div><div class="due-list"><div class="due"><div><b>Rentas de trabajo</b><small>Calculadora 4ta y 5ta categoría</small></div><a class="btn" href="./">Abrir</a></div><div class="due"><div><b>Importador PDT PLAME</b><small>Valida la plantilla en tu navegador</small></div><a class="btn" href="./plame.html">Abrir</a></div></div></section>
-          <p class="team-note">La conexión de SUNAT y SUNAFIL se incorporará por módulos, tras validar el mecanismo oficial y la autorización del cliente.</p>
+      <div class="workspace-shell">
+        <aside class="workspace-sidebar" aria-label="Navegación del espacio de trabajo">
+          <div class="workspace-brand">
+            <span class="workspace-mark">AL</span>
+            <div><strong>Espacio de trabajo</strong><small>ALVAPEN · Estudio contable</small></div>
+          </div>
+          <nav class="workspace-nav-group" aria-label="Gestión del estudio">
+            <div class="workspace-nav-label">ESTUDIO</div>
+            <button class="workspace-nav-button" type="button" data-workspace-page="home" aria-current="page"><span class="workspace-nav-icon">⌂</span>Resumen</button>
+            <button class="workspace-nav-button" type="button" data-workspace-page="clients"><span class="workspace-nav-icon">♧</span>Clientes</button>
+            <button class="workspace-nav-button" type="button" data-workspace-page="tasks"><span class="workspace-nav-icon">✓</span>Tareas</button>
+          </nav>
+          <nav class="workspace-nav-group" aria-label="Herramientas ALVAPEN">
+            <div class="workspace-nav-label">HERRAMIENTAS</div>
+            <button class="workspace-nav-button" type="button" data-workspace-tool="portal"><span class="workspace-nav-icon">▦</span>Todo el portal</button>
+            <button class="workspace-nav-button" type="button" data-workspace-tool="rentas"><span class="workspace-nav-icon">∑</span>Rentas 4ta y 5ta</button>
+            <button class="workspace-nav-button" type="button" data-workspace-tool="laboral"><span class="workspace-nav-icon">◈</span>Gestión laboral</button>
+            <button class="workspace-nav-button" type="button" data-workspace-tool="plan"><span class="workspace-nav-icon">▤</span>Plan contable</button>
+            <button class="workspace-nav-button" type="button" data-workspace-tool="detracciones"><span class="workspace-nav-icon">↗</span>Detracciones</button>
+            <button class="workspace-nav-button" type="button" data-workspace-tool="plame"><span class="workspace-nav-icon">▧</span>PDT PLAME</button>
+            <button class="workspace-nav-button" type="button" data-workspace-tool="sunat"><span class="workspace-nav-icon">⌖</span>SUNAT y previsional</button>
+          </nav>
+          <div class="workspace-sidebar-note">Tus clientes, tareas y herramientas del estudio reunidos en un mismo espacio.</div>
+        </aside>
+        <div class="workspace-main">
+          <header class="workspace-toolbar">
+            <div class="workspace-breadcrumb"><span>ALVAPEN</span><span aria-hidden="true">›</span><strong id="workspaceCurrentLabel">Resumen</strong></div>
+            <div class="workspace-toolbar-actions">
+              <button class="btn" id="inviteInfo" type="button">Administrar equipo</button>
+              <button class="btn primary" id="newClient" type="button">＋ Nuevo cliente</button>
+            </div>
+          </header>
+          <section id="workspaceDashboard">
+            <div class="head"><div><div class="eyebrow" id="today"></div><h1>Resumen del estudio</h1><p class="sub">Clientes, tareas y próximos vencimientos de tu equipo.</p></div></div>
+            <section class="metrics"><article class="metric"><small>Clientes activos</small><strong id="activeCount">0</strong></article><article class="metric"><small>Tareas abiertas</small><strong id="openCount">0</strong></article><article class="metric"><small>Vencen esta semana</small><strong id="weekCount">0</strong></article><article class="metric"><small>Integraciones</small><strong>Por configurar</strong></article></section>
+            <div class="grid">
+              <div>
+                <section class="panel" id="clientsPanel"><div class="panel-head"><div><h2>Clientes</h2><p>Registros del estudio</p></div><input class="search" type="search" id="clientSearch" placeholder="Buscar razón social o RUC" aria-label="Buscar clientes"></div><div class="table-wrap"><table><thead><tr><th>CLIENTE</th><th>RUC</th><th>RÉGIMEN</th><th>RESPONSABLE</th><th>ESTADO</th></tr></thead><tbody id="clientRows"></tbody></table><div class="empty hidden" id="noClients">Todavía no hay clientes registrados.</div></div></section>
+                <section class="panel" id="tasksPanel"><div class="panel-head"><div><h2>Tareas del equipo</h2><p>Marca una tarea como terminada al completarla.</p></div><button class="btn" id="newTask" type="button">＋ Nueva tarea</button></div><div class="task-list" id="taskRows"></div><div class="empty hidden" id="noTasks">No hay tareas abiertas.</div></section>
+              </div>
+              <div>
+                <section class="panel"><div class="panel-head"><div><h2>Próximos vencimientos</h2><p>Tareas abiertas ordenadas por fecha</p></div></div><div class="due-list" id="dueRows"></div><div class="empty hidden" id="noDue">No hay vencimientos próximos.</div></div></section>
+                <section class="panel"><div class="panel-head"><div><h2>Herramientas ALVAPEN</h2><p>Accesos rápidos a tus módulos</p></div></div><div class="due-list"><div class="due"><div><b>Rentas de trabajo</b><small>Calculadora 4ta y 5ta categoría</small></div><button class="btn workspace-inline-action" type="button" data-workspace-tool="rentas">Abrir</button></div><div class="due"><div><b>Importador PDT PLAME</b><small>Valida la plantilla en tu navegador</small></div><button class="btn workspace-inline-action" type="button" data-workspace-tool="plame">Abrir</button></div></div></section>
+                <p class="team-note">Las conexiones con servicios oficiales se abren desde sus módulos y requieren la autorización de cada cliente.</p>
+              </div>
+            </div>
+          </section>
+          <section class="hidden" id="workspaceToolView" aria-live="polite">
+            <div class="workspace-tool-head">
+              <div><div class="eyebrow">MÓDULO ALVAPEN</div><h1 id="workspaceToolTitle">Herramientas</h1><p id="workspaceToolDescription"></p></div>
+              <div class="workspace-tool-head-actions"><a class="btn" id="workspaceToolOpenLink" href="./" target="_blank" rel="noopener noreferrer">Abrir aparte ↗</a><button class="btn" id="workspaceHomeAction" type="button">Volver al resumen</button></div>
+            </div>
+            <div class="workspace-frame-shell hidden" id="workspaceIndexShell"><iframe id="workspaceIndexFrame" title="Herramientas del portal ALVAPEN" loading="lazy"></iframe></div>
+            <div class="workspace-frame-shell hidden" id="workspacePlameShell"><iframe id="workspacePlameFrame" title="Importador PDT PLAME de ALVAPEN" loading="lazy"></iframe></div>
+          </section>
         </div>
       </div>
     </section>
@@ -56,6 +101,7 @@
   <script src="./assets/alvapen-crm-config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./assets/alvapen-crm.js"></script>
+  <script src="./assets/alvapen-workspace.js?v=1"></script>
 </body>
 </html>
 
