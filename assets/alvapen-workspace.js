@@ -64,6 +64,13 @@
     document.querySelectorAll("#appPanel .workspace-nav-button").forEach(item => {
       item.removeAttribute("aria-current");
     });
+    if (button && !button.classList.contains("workspace-nav-button")) {
+      if (button.dataset.workspaceTool) {
+        button = document.querySelector(`#appPanel .workspace-nav-button[data-workspace-tool="${button.dataset.workspaceTool}"]`);
+      } else if (button.dataset.workspacePage) {
+        button = document.querySelector(`#appPanel .workspace-nav-button[data-workspace-page="${button.dataset.workspacePage}"]`);
+      }
+    }
     if (button) button.setAttribute("aria-current", "page");
   }
 
