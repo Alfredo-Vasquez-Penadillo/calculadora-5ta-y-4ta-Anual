@@ -48,14 +48,26 @@
             <button class="workspace-nav-button" type="button" data-workspace-page="clients"><span class="workspace-nav-icon">♧</span>Clientes</button>
             <button class="workspace-nav-button" type="button" data-workspace-page="tasks"><span class="workspace-nav-icon">✓</span>Tareas</button>
           </nav>
-          <nav class="workspace-nav-group" aria-label="Herramientas ALVAPEN">
-            <div class="workspace-nav-label">HERRAMIENTAS</div>
-            <button class="workspace-nav-button" type="button" data-workspace-tool="portal"><span class="workspace-nav-icon">▦</span>Todo el portal</button>
+          <nav class="workspace-nav-group" aria-label="Catálogo de herramientas">
+            <div class="workspace-nav-label">CATÁLOGO</div>
+            <button class="workspace-nav-button" type="button" data-workspace-tool="portal"><span class="workspace-nav-icon">▦</span>Ver todas</button>
+          </nav>
+          <nav class="workspace-nav-group" aria-label="Herramientas tributarias">
+            <div class="workspace-nav-label">TRIBUTARIO</div>
             <button class="workspace-nav-button" type="button" data-workspace-tool="rentas"><span class="workspace-nav-icon">∑</span>Rentas 4ta y 5ta</button>
-            <button class="workspace-nav-button" type="button" data-workspace-tool="laboral"><span class="workspace-nav-icon">◈</span>Gestión laboral</button>
-            <button class="workspace-nav-button" type="button" data-workspace-tool="plan"><span class="workspace-nav-icon">▤</span>Plan contable</button>
             <button class="workspace-nav-button" type="button" data-workspace-tool="detracciones"><span class="workspace-nav-icon">↗</span>Detracciones</button>
             <button class="workspace-nav-button" type="button" data-workspace-tool="plame"><span class="workspace-nav-icon">▧</span>PDT PLAME</button>
+          </nav>
+          <nav class="workspace-nav-group" aria-label="Herramientas laborales">
+            <div class="workspace-nav-label">LABORAL</div>
+            <button class="workspace-nav-button" type="button" data-workspace-tool="laboral"><span class="workspace-nav-icon">◈</span>Gestión laboral</button>
+          </nav>
+          <nav class="workspace-nav-group" aria-label="Herramientas contables">
+            <div class="workspace-nav-label">CONTABILIDAD</div>
+            <button class="workspace-nav-button" type="button" data-workspace-tool="plan"><span class="workspace-nav-icon">▤</span>Plan contable</button>
+          </nav>
+          <nav class="workspace-nav-group" aria-label="Servicios oficiales">
+            <div class="workspace-nav-label">SERVICIOS</div>
             <button class="workspace-nav-button" type="button" data-workspace-tool="sunat"><span class="workspace-nav-icon">⌖</span>SUNAT y previsional</button>
           </nav>
           <div class="workspace-sidebar-note">Tus clientes, tareas y herramientas del estudio reunidos en un mismo espacio.</div>
@@ -71,6 +83,18 @@
           <section id="workspaceDashboard">
             <div class="head"><div><div class="eyebrow" id="today"></div><h1>Resumen del estudio</h1><p class="sub">Clientes, tareas y próximos vencimientos de tu equipo.</p></div></div>
             <section class="metrics"><article class="metric"><small>Clientes activos</small><strong id="activeCount">0</strong></article><article class="metric"><small>Tareas abiertas</small><strong id="openCount">0</strong></article><article class="metric"><small>Vencen esta semana</small><strong id="weekCount">0</strong></article><article class="metric"><small>Integraciones</small><strong>Por configurar</strong></article></section>
+            <section class="panel workspace-tools-panel">
+              <div class="panel-head"><div><h2>Herramientas del estudio</h2><p>Elige un módulo para trabajar dentro de este espacio.</p></div><span class="workspace-tools-count">7 accesos</span></div>
+              <div class="workspace-tools-grid">
+                <button class="workspace-tool-card" type="button" data-workspace-tool="rentas"><span class="workspace-tool-card-icon">∑</span><span class="workspace-tool-card-copy"><strong>Rentas de trabajo</strong><small>4ta y 5ta categoría</small></span><span class="workspace-tool-card-arrow" aria-hidden="true">→</span></button>
+                <button class="workspace-tool-card" type="button" data-workspace-tool="detracciones"><span class="workspace-tool-card-icon">↗</span><span class="workspace-tool-card-copy"><strong>Detracciones</strong><small>Generador TXT masivo</small></span><span class="workspace-tool-card-arrow" aria-hidden="true">→</span></button>
+                <button class="workspace-tool-card" type="button" data-workspace-tool="plame"><span class="workspace-tool-card-icon">▧</span><span class="workspace-tool-card-copy"><strong>PDT PLAME</strong><small>Importar y validar planillas</small></span><span class="workspace-tool-card-arrow" aria-hidden="true">→</span></button>
+                <button class="workspace-tool-card" type="button" data-workspace-tool="laboral"><span class="workspace-tool-card-icon">◈</span><span class="workspace-tool-card-copy"><strong>Gestión laboral</strong><small>Beneficios y documentos</small></span><span class="workspace-tool-card-arrow" aria-hidden="true">→</span></button>
+                <button class="workspace-tool-card" type="button" data-workspace-tool="plan"><span class="workspace-tool-card-icon">▤</span><span class="workspace-tool-card-copy"><strong>Plan contable</strong><small>PCGE, PCG, SBS, NIIF</small></span><span class="workspace-tool-card-arrow" aria-hidden="true">→</span></button>
+                <button class="workspace-tool-card" type="button" data-workspace-tool="sunat"><span class="workspace-tool-card-icon">⌖</span><span class="workspace-tool-card-copy"><strong>SUNAT y previsional</strong><small>Servicios y consultas</small></span><span class="workspace-tool-card-arrow" aria-hidden="true">→</span></button>
+                <button class="workspace-tool-card workspace-tool-card-all" type="button" data-workspace-tool="portal"><span class="workspace-tool-card-icon">▦</span><span class="workspace-tool-card-copy"><strong>Catálogo completo</strong><small>Noticias, accesos y más módulos</small></span><span class="workspace-tool-card-arrow" aria-hidden="true">→</span></button>
+              </div>
+            </section>
             <div class="grid">
               <div>
                 <section class="panel" id="clientsPanel"><div class="panel-head"><div><h2>Clientes</h2><p>Registros del estudio</p></div><input class="search" type="search" id="clientSearch" placeholder="Buscar razón social o RUC" aria-label="Buscar clientes"></div><div class="table-wrap"><table><thead><tr><th>CLIENTE</th><th>RUC</th><th>RÉGIMEN</th><th>RESPONSABLE</th><th>ESTADO</th></tr></thead><tbody id="clientRows"></tbody></table><div class="empty hidden" id="noClients">Todavía no hay clientes registrados.</div></div></section>
@@ -78,7 +102,7 @@
               </div>
               <div>
                 <section class="panel"><div class="panel-head"><div><h2>Próximos vencimientos</h2><p>Tareas abiertas ordenadas por fecha</p></div></div><div class="due-list" id="dueRows"></div><div class="empty hidden" id="noDue">No hay vencimientos próximos.</div></section>
-                <section class="panel"><div class="panel-head"><div><h2>Herramientas ALVAPEN</h2><p>Accesos rápidos a tus módulos</p></div></div><div class="due-list"><div class="due"><div><b>Rentas de trabajo</b><small>Calculadora 4ta y 5ta categoría</small></div><button class="btn workspace-inline-action" type="button" data-workspace-tool="rentas">Abrir</button></div><div class="due"><div><b>Importador PDT PLAME</b><small>Valida la plantilla en tu navegador</small></div><button class="btn workspace-inline-action" type="button" data-workspace-tool="plame">Abrir</button></div></div></section>
+                
                 <p class="team-note">Las conexiones con servicios oficiales se abren desde sus módulos y requieren la autorización de cada cliente.</p>
               </div>
             </div>
