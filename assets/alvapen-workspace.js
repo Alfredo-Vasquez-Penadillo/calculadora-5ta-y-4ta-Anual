@@ -4,8 +4,6 @@
   const currentLabel = document.getElementById("workspaceCurrentLabel");
   const toolTitle = document.getElementById("workspaceToolTitle");
   const toolDescription = document.getElementById("workspaceToolDescription");
-  const toolTitle = document.getElementById('workspaceToolTitle');
-  const toolDescription = document.getElementById('workspaceToolDescription');
 
   if (!dashboard || !toolView) return;
 
