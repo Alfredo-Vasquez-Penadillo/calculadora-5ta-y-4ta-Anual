@@ -1,0 +1,49 @@
+# Configurar el CRM privado de ALVAPEN
+
+Esta primera entrega añade clientes y tareas compartidos por el equipo. La página `crm.html` no contiene datos de ejemplo: antes de usarla hay que conectarla a un proyecto Supabase propio. No pegues claves SOL, contraseñas ni la llave `service_role` en este repositorio.
+
+## 1. Crear el proyecto y limitar el acceso
+
+1. Crea un proyecto Supabase para el estudio y guarda la URL del proyecto.
+2. En Authentication, desactiva el registro público. El administrador invitará a cada integrante.
+3. Configura la URL de la aplicación y sus redirects en Authentication. La URL debe incluir la ruta de GitHub Pages de ALVAPEN.
+4. En SQL Editor, ejecuta el archivo `supabase/migrations/20261230000100_alvapen_crm.sql`.
+
+La migración habilita Row Level Security y limita las tablas a usuarios activos de `studio_members`. Los contadores pueden leer y editar los registros del equipo; solo un administrador puede cambiar miembros o borrar clientes y tareas.
+
+## 2. Dar de alta al primer administrador
+
+1. Invita tu correo desde Authentication → Users → Invite user y acepta la invitación.
+2. Copia el UUID del usuario creado.
+3. Como administrador del proyecto, ejecuta en SQL Editor (reemplaza el UUID y el nombre):
+
+```sql
+insert into public.studio_members (user_id, display_name, role)
+values ('UUID-DEL-USUARIO', 'Administrador ALVAPEN', 'admin');
+```
+
+Para el equipo: invita cada correo desde Authentication y añade su UUID a `studio_members` con `role = 'accountant'`. No compartas una misma cuenta entre personas.
+
+## 3. Conectar la interfaz
+
+En `assets/alvapen-crm-config.js`, completa únicamente `supabaseUrl` y `publishableKey` con los valores públicos del proyecto. Supabase permite usar una llave publicable en el navegador cuando cada tabla está protegida por RLS. Nunca pongas una llave `secret` o `service_role` en la interfaz ni en el repositorio.
+
+Si todavía no tienes un proyecto Supabase, deja los campos vacíos. `crm.html` mostrará una guía de configuración y no intentará abrir datos.
+
+## 4. Alcance de esta entrega
+
+- Inicio de sesión por correo y contraseña para cuentas invitadas.
+- Alta y búsqueda de clientes; alta y seguimiento de tareas.
+- Asignación de tareas y clientes a integrantes activos.
+- Resumen de clientes, tareas abiertas y fechas cercanas.
+- Políticas RLS para miembros activos y permisos de administrador.
+
+## Pendiente para etapas siguientes
+
+- Flujo de invitación y administración de miembros desde la interfaz.
+- Historial de cambios, reportes descargables y alertas por correo.
+- Conectores SIRE, comprobantes, Buzón SOL y SUNAFIL.
+- Revisión de seguridad y pruebas de políticas en un proyecto de staging antes de usar datos reales.
+
+La interfaz no guarda credenciales tributarias. Las integraciones se deben implementar en funciones de servidor, con permisos del contribuyente y las credenciales que correspondan a cada servicio.
+
