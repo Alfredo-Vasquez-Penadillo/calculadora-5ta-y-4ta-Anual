@@ -291,6 +291,30 @@
     if (error) loginError.textContent = "No pude iniciar sesión. Revisa el correo, la contraseña y la configuración del proyecto.";
   });
 
+  document.getElementById("magicLinkButton").addEventListener("click", async () => {
+    loginError.textContent = "";
+    const emailInput = document.getElementById("email");
+    const email = emailInput.value.trim();
+    if (!email || !emailInput.checkValidity()) {
+      loginError.textContent = "Escribe un correo válido para enviarte el enlace.";
+      emailInput.focus();
+      return;
+    }
+    const button = document.getElementById("magicLinkButton");
+    setBusy(button, true, "Enviando…");
+    const { error } = await state.db.auth.signInWithOtp({
+      email,
+      options: {
+        shouldCreateUser: false,
+        emailRedirectTo: `${window.location.origin}${window.location.pathname}`
+      }
+    });
+    setBusy(button, false);
+    if (error) return showToast(`No pude enviar el enlace: ${error.message}`);
+    showToast("Te envié un enlace de acceso. Ábrelo en este navegador.");
+  });
+
+
   document.getElementById("signOut").addEventListener("click", async () => {
     await state.db.auth.signOut();
     location.reload();
