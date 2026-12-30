@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ALVAPEN · Estudio contable</title>
+  <style>
+    :root {
+      --navy: #142c44;
+      --blue: #28658b;
+      --blue-soft: #eaf2f8;
+      --ink: #203247;
+      --muted: #718096;
+      --line: #e6ebf0;
+      --bg: #f5f7fa;
+      --white: #fff;
+      --green: #218265;
+      --amber: #aa7620;
+      --red: #bd5d5d;
+      --shadow: 0 10px 28px rgba(32, 50, 71, .055);
+    }
+    * { box-sizing: border-box }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif }
+    button, input { font: inherit }
+    button { cursor: pointer }
+    .shell { min-height: 100vh; display: grid; grid-template-columns: 248px 1fr }
+    .sidebar { background: #fff; border-right: 1px solid var(--line); padding: 24px 16px; display: flex; flex-direction: column; gap: 24px }
+    .brand { display: flex; gap: 11px; align-items: center; padding: 0 10px }
+    .brand-mark { width: 38px; height: 38px; border-radius: 12px; background: var(--navy); color: white; display: grid; place-items: center; font-weight: 900; letter-spacing: -.04em }
+    .brand-name { font-weight: 900; letter-spacing: .11em; color: var(--navy); font-size: 15px }
+    .brand-sub { font-size: 10px; color: var(--muted); letter-spacing: .04em; margin-top: 1px }
+    .workspace { margin: 0 4px; border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; display: flex; align-items: center; justify-content: space-between }
+    .workspace small { display: block; color: var(--muted); font-size: 10px; margin-bottom: 2px }
+    .workspace strong { font-size: 12px }
+    .nav-title { color: #9aa6b3; font-size: 10px; font-weight: 800; letter-spacing: .12em; padding: 0 12px; margin-bottom: 5px }
+    .nav { display: grid; gap: 4px }
+    .nav button { width: 100%; border: 0; background: transparent; text-align: left; padding: 10px 12px; border-radius: 10px; color: #66778a; font-weight: 650; display: flex; align-items: center; gap: 11px }
+    .nav button:hover, .nav button.active { color: var(--navy); background: #edf3f8 }
+    .nav-icon { width: 19px; text-align: center; font-size: 15px }
+    .nav-count { margin-left: auto; font-size: 10px; color: #7b8794; background: #f0f3f6; border-radius: 99px; padding: 2px 7px }
+    .side-bottom { margin-top: auto }
+    .help-card { margin: 0 4px; padding: 13px; border-radius: 13px; background: #f4f8fb; border: 1px solid #e6eef4 }
+    .help-card b { font-size: 12px }
+    .help-card p { color: var(--muted); font-size: 11px; margin: 5px 0 10px }
+    .text-button { border: 0; background: transparent; color: var(--blue); font-weight: 800; font-size: 11px; padding: 0 }
+    .profile { display: flex; align-items: center; gap: 9px; padding: 14px 8px 0; border-top: 1px solid var(--line); margin-top: 16px }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; background: #dceaf3; color: var(--navy); font-size: 11px; font-weight: 850; display: grid; place-items: center }
+    .profile b { display: block; font-size: 11px }
+    .profile small { display: block; font-size: 10px; color: var(--muted) }
+    .main { min-width: 0 }
+    .topbar { height: 70px; background: white; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 34px; gap: 16px }
+    .crumb { color: var(--muted); font-size: 12px }
+    .crumb strong { color: var(--ink) }
+    .top-actions { display: flex; align-items: center; gap: 10px }
+    .demo-tag { border-radius: 99px; background: #fff7e8; color: #986915; border: 1px solid #f0dfbd; padding: 6px 10px; font-size: 10px; font-weight: 850; letter-spacing: .05em }
+    .icon-btn { width: 34px; height: 34px; display: grid; place-items: center; color: #64758a; background: white; border: 1px solid var(--line); border-radius: 10px; position: relative }
+    .notification-dot { width: 6px; height: 6px; position: absolute; top: 7px; right: 7px; background: var(--red); border-radius: 50% }
+    .content { max-width: 1440px; padding: 30px 34px 48px; margin: auto }
+    .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 24px }
+    .eyebrow { color: var(--blue); font-size: 10px; letter-spacing: .14em; font-weight: 900 }
+    h1 { color: var(--navy); font-size: 27px; letter-spacing: -.035em; margin: 5px 0 4px }
+    .subtitle { color: var(--muted); margin: 0; font-size: 12px }
+    .actions { display: flex; gap: 9px; flex-wrap: wrap }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 10px; padding: 10px 13px; border: 1px solid var(--line); background: white; color: var(--ink); font-size: 11px; font-weight: 800; box-shadow: 0 2px 4px #142c4408 }
+    .btn:hover { border-color: #bdcbd8 }
+    .btn.primary { background: var(--navy); border-color: var(--navy); color: white }
+    .btn.primary:hover { background: #1d405f }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 13px; margin-bottom: 16px }
+    .metric { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 16px 17px; box-shadow: var(--shadow) }
+    .metric-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 11px; font-weight: 700 }
+    .metric-symbol { height: 28px; width: 28px; display: grid; place-items: center; border-radius: 9px; color: var(--blue); background: var(--blue-soft); font-size: 13px }
+    .metric-value { font-size: 24px; letter-spacing: -.04em; font-weight: 850; color: var(--navy); margin-top: 9px }
+    .metric-note { color: var(--muted); font-size: 10px; margin-top: 2px }
+    .metric-note .positive { color: var(--green); font-weight: 800 }
+    .two-col { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, .85fr); gap: 15px; align-items: start }
+    .panel { background: white; border: 1px solid var(--line); border-radius: 15px; box-shadow: var(--shadow); overflow: hidden; margin-bottom: 15px }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 17px 18px 14px }
+    .panel-head h2 { margin: 0; font-size: 14px; color: var(--navy); letter-spacing: -.01em }
+    .panel-head p { margin: 3px 0 0; color: var(--muted); font-size: 10px }
+    .quiet-link { border: 0; background: transparent; color: var(--blue); font-size: 10px; font-weight: 850; white-space: nowrap }
+    .search-row { padding: 0 18px 13px; display: flex; gap: 9px; align-items: center }
+    .search { border: 1px solid var(--line); background: #fbfcfd; border-radius: 9px; padding: 9px 11px; font-size: 11px; width: 230px; outline: none; color: var(--ink) }
+    .search:focus { border-color: #85a8bf; box-shadow: 0 0 0 3px #28658b12 }
+    .filter-chip { color: #708195; border: 1px solid var(--line); background: white; font-size: 10px; padding: 8px 10px; border-radius: 9px }
+    .table-wrap { overflow: auto }
+    table { border-collapse: collapse; width: 100%; min-width: 620px }
+    th { color: #8793a1; text-align: left; font-size: 9px; letter-spacing: .06em; font-weight: 850; background: #fbfcfd; padding: 10px 17px; border-top: 1px solid #f0f2f5; border-bottom: 1px solid #f0f2f5 }
+    td { padding: 12px 17px; font-size: 10px; border-bottom: 1px solid #f1f3f6; white-space: nowrap }
+    tbody tr:last-child td { border-bottom: 0 }
+    .client { display: flex; align-items: center; gap: 9px; min-width: 180px }
+    .client-mark { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: #edf3f8; color: var(--navy); font-size: 9px; font-weight: 900 }
+    .client b { display: block; color: #263c52; font-size: 10px }
+    .client small { display: block; color: #8a96a3; font-size: 9px; margin-top: 1px }
+    .status { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 99px; font-size: 9px; font-weight: 800 }
+    .status::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor }
+    .status.ok { color: var(--green); background: #eaf6f1 }
+    .status.pending { color: var(--amber); background: #fff5e2 }
+    .status.review { color: #6a6bb0; background: #f0effb }
+    .right-panel { padding-bottom: 5px }
+    .month { color: var(--muted); font-size: 10px; font-weight: 700 }
+    .deadline-list { padding: 0 17px 10px }
+    .deadline { display: grid; grid-template-columns: 38px 1fr auto; gap: 10px; align-items: center; padding: 11px 0; border-top: 1px solid #f0f2f5 }
+    .date-box { border-radius: 9px; background: #f3f6f9; text-align: center; padding: 5px 3px; color: var(--navy) }
+    .date-box b { display: block; font-size: 13px; line-height: 1.1 }
+    .date-box small { font-size: 8px; color: var(--muted); font-weight: 800 }
+    .deadline b { display: block; font-size: 10px }
+    .deadline small { color: var(--muted); font-size: 9px }
+    .deadline .tag { font-size: 8px; font-weight: 850; padding: 4px 6px; border-radius: 6px; background: #f5f7f9; color: #718096 }
+    .task-list { padding: 0 17px 8px }
+    .task { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid #f0f2f5 }
+    .task input { appearance: none; width: 15px; height: 15px; border: 1.5px solid #c8d2dc; border-radius: 5px; flex: 0 0 auto; margin: 1px 0 0; cursor: pointer }
+    .task input:checked { border-color: var(--green); background: var(--green); box-shadow: inset 0 0 0 3px white }
+    .task-copy { flex: 1; min-width: 0 }
+    .task-copy b { font-size: 10px; display: block; font-weight: 700 }
+    .task-copy small { color: var(--muted); font-size: 9px; display: block; margin-top: 2px }
+    .task.done .task-copy b { color: #98a2ad; text-decoration: line-through }
+    .priority { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); margin: 5px 2px 0 0 }
+    .priority.high { background: var(--red) }
+    .integrations { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; padding: 0 17px 14px }
+    .integration { border: 1px solid var(--line); border-radius: 11px; padding: 11px; min-width: 0 }
+    .integration-head { display: flex; justify-content: space-between; gap: 5px; align-items: center }
+    .integration b { font-size: 10px }
+    .integration small { display: block; color: var(--muted); font-size: 8px; margin-top: 5px }
+    .integration .mini-state { color: var(--amber); background: #fff5e2; font-size: 7px; font-weight: 850; border-radius: 99px; padding: 3px 5px; white-space: nowrap }
+    .bottom-note { color: #8995a2; font-size: 9px; padding: 0 18px 12px }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(17, 34, 50, .42); padding: 20px; z-index: 5; align-items: center; justify-content: center }
+    .modal-backdrop.open { display: flex }
+    .modal { width: min(460px, 100%); background: white; border-radius: 17px; box-shadow: 0 22px 80px #10253a44; padding: 22px }
+    .modal-top { display: flex; justify-content: space-between; align-items: center }
+    .modal h2 { font-size: 17px; color: var(--navy); margin: 0 }
+    .modal p { font-size: 11px; color: var(--muted); margin: 4px 0 17px }
+    .close { border: 0; background: #f1f4f6; color: #65778a; border-radius: 8px; width: 28px; height: 28px; font-size: 16px }
+    .field { display: grid; gap: 5px; margin: 11px 0 }
+    .field label { font-weight: 800; color: #63758a; font-size: 10px }
+    .field input { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 10px; outline: none; font-size: 11px }
+    .field input:focus { border-color: #85a8bf }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px }
+    .toast { position: fixed; right: 20px; bottom: 20px; z-index: 10; color: white; background: var(--navy); padding: 11px 14px; border-radius: 10px; font-size: 11px; box-shadow: var(--shadow); display: none }
+    .toast.show { display: block }
+    @media (max-width: 1020px) { .shell { grid-template-columns: 205px 1fr } .content { padding-left: 22px; padding-right: 22px } .topbar { padding: 0 22px } .two-col { grid-template-columns: 1fr } .right-stack { display: grid; grid-template-columns: 1fr 1fr; gap: 13px } .right-stack .panel { margin: 0 } }
+    @media (max-width: 720px) { .shell { display: block } .sidebar { display: none } .topbar { height: 58px; padding: 0 15px } .content { padding: 22px 14px 35px } .page-head { display: block } .actions { margin-top: 14px } .metrics { grid-template-columns: 1fr 1fr; gap: 9px } .metric { padding: 12px } .metric-value { font-size: 21px } .right-stack { display: block } .right-stack .panel { margin-bottom: 13px } .demo-tag { font-size: 9px } h1 { font-size: 23px } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">A</div><div><div class="brand-name">ALVAPEN</div><div class="brand-sub">ESTUDIO CONTABLE</div></div></div>
+      <div class="workspace"><div><small>ESPACIO DE TRABAJO</small><strong>Mi estudio</strong></div><span>⌄</span></div>
+      <div>
+        <div class="nav-title">GESTIÓN</div>
+        <nav class="nav">
+          <button class="active" data-target="inicio"><span class="nav-icon">▦</span>Resumen</button>
+          <button data-target="clientes"><span class="nav-icon">♙</span>Clientes<span class="nav-count">24</span></button>
+          <button data-target="tareas"><span class="nav-icon">☑</span>Tareas<span class="nav-count">8</span></button>
+          <button data-target="vencimientos"><span class="nav-icon">▣</span>Vencimientos</button>
+          <button data-target="integraciones"><span class="nav-icon">↻</span>Conexiones</button>
+          <button data-target="informes"><span class="nav-icon">▤</span>Informes</button>
+        </nav>
+      </div>
+      <div>
+        <div class="nav-title">HERRAMIENTAS ALVAPEN</div>
+        <nav class="nav">
+          <button data-target="rentas"><span class="nav-icon">⌗</span>Rentas 4ta y 5ta</button>
+          <button data-target="plame"><span class="nav-icon">▦</span>Importador PLAME</button>
+          <button data-target="detracciones"><span class="nav-icon">⇄</span>Detracciones</button>
+        </nav>
+      </div>
+      <div class="side-bottom">
+        <div class="help-card"><b>¿Tienes una duda?</b><p>Consulta las guías y novedades tributarias desde ALVAPEN.</p><button class="text-button" onclick="showToast('Centro de ayuda: pendiente de conectar')">Abrir centro de ayuda ↗</button></div>
+        <div class="profile"><div class="avatar">AV</div><div><b>Administrador</b><small>Plan de estudio · demo</small></div><span style="margin-left:auto;color:#8b98a5">⋯</span></div>
+      </div>
+    </aside>
+    <main class="main" id="inicio">
+      <header class="topbar"><div class="crumb">ALVAPEN <span style="color:#b1bbc4">/</span> <strong>Resumen</strong></div><div class="top-actions"><span class="demo-tag">MAQUETA · DATOS FICTICIOS</span><button class="icon-btn" title="Notificaciones" onclick="showToast('Aquí aparecerán las alertas del estudio')">♧<i class="notification-dot"></i></button><div class="avatar">AV</div></div></header>
+      <div class="content">
+        <section class="page-head">
+          <div><div class="eyebrow">MIÉRCOLES · 30 DE DICIEMBRE</div><h1>Buenos días, Alfredo</h1><p class="subtitle">Aquí tienes el estado del trabajo de tu estudio.</p></div>
+          <div class="actions"><button class="btn" onclick="showToast('Descarga de informe: pendiente de conectar')">↓ Exportar resumen</button><button class="btn primary" onclick="openModal('client')">＋ Nuevo cliente</button></div>
+        </section>
+
+        <section class="metrics" aria-label="Resumen del estudio">
+          <article class="metric"><div class="metric-top"><span>Clientes activos</span><span class="metric-symbol">♙</span></div><div class="metric-value" id="clientCount">24</div><div class="metric-note"><span class="positive">+2</span> este mes</div></article>
+          <article class="metric"><div class="metric-top"><span>Tareas abiertas</span><span class="metric-symbol">☑</span></div><div class="metric-value" id="taskCount">8</div><div class="metric-note">3 vencen en los próximos 7 días</div></article>
+          <article class="metric"><div class="metric-top"><span>Vencimientos cercanos</span><span class="metric-symbol">▣</span></div><div class="metric-value">5</div><div class="metric-note">Próximo: <b>03 ene</b></div></article>
+          <article class="metric"><div class="metric-top"><span>Por revisar</span><span class="metric-symbol">◷</span></div><div class="metric-value">3</div><div class="metric-note">Notificaciones y registros</div></article>
+        </section>
+
+        <div class="two-col">
+          <div>
+            <section class="panel" id="clientes">
+              <div class="panel-head"><div><h2>Clientes</h2><p>Acceso rápido a la información y al trabajo pendiente.</p></div><button class="quiet-link" onclick="showToast('Vista de todos los clientes: pendiente de conectar')">Ver todos →</button></div>
+              <div class="search-row"><input class="search" id="clientSearch" type="search" placeholder="Buscar por razón social o RUC…" aria-label="Buscar clientes"><button class="filter-chip" onclick="showToast('Filtros de clientes: demo')">☷ Filtros</button></div>
+              <div class="table-wrap"><table><thead><tr><th>CLIENTE</th><th>RUC</th><th>ESTADO DEL MES</th><th>PRÓXIMO VENC.</th><th>RESPONSABLE</th></tr></thead>
+                <tbody id="clientRows">
+                  <tr><td><div class="client"><div class="client-mark">NC</div><div><b>Naviera Costa Azul S.A.C.</b><small>Régimen MYPE Tributario</small></div></div></td><td>20604578123</td><td><span class="status pending">Por revisar</span></td><td>03 ene</td><td>Alfredo</td></tr>
+                  <tr><td><div class="client"><div class="client-mark">TM</div><div><b>Talleres Miraflores E.I.R.L.</b><small>Régimen General</small></div></div></td><td>20508761432</td><td><span class="status ok">Al día</span></td><td>08 ene</td><td>Lucía</td></tr>
+                  <tr><td><div class="client"><div class="client-mark">VS</div><div><b>Verde Sur Comercial S.A.C.</b><small>Régimen MYPE Tributario</small></div></div></td><td>20607891345</td><td><span class="status review">En proceso</span></td><td>12 ene</td><td>Alfredo</td></tr>
+                  <tr><td><div class="client"><div class="client-mark">PC</div><div><b>Pacífico Consultores S.R.L.</b><small>Régimen General</small></div></div></td><td>20407812653</td><td><span class="status ok">Al día</span></td><td>15 ene</td><td>Marco</td></tr>
+                </tbody>
+              </table></div>
+            </section>
+
+            <section class="panel" id="tareas">
+              <div class="panel-head"><div><h2>Tareas del equipo</h2><p>Da seguimiento a declaraciones, consultas y entregables.</p></div><button class="btn" style="padding:8px 10px" onclick="openModal('task')">＋ Nueva tarea</button></div>
+              <div class="task-list" id="taskList">
+                <label class="task"><input type="checkbox"><span class="priority high"></span><span class="task-copy"><b>Revisar propuesta de compras SIRE</b><small>Naviera Costa Azul · vence 03 ene · Alfredo</small></span></label>
+                <label class="task"><input type="checkbox"><span class="priority high"></span><span class="task-copy"><b>Preparar declaración mensual</b><small>Talleres Miraflores · vence 08 ene · Lucía</small></span></label>
+                <label class="task"><input type="checkbox"><span class="priority"></span><span class="task-copy"><b>Solicitar sustento de gastos</b><small>Verde Sur Comercial · vence 09 ene · Alfredo</small></span></label>
+                <label class="task"><input type="checkbox"><span class="priority"></span><span class="task-copy"><b>Enviar informe de cierre al cliente</b><small>Pacífico Consultores · vence 12 ene · Marco</small></span></label>
+              </div>
+              <div style="padding:0 17px 14px"><button class="quiet-link" onclick="showToast('Mostrando todas las tareas: pendiente de conectar')">Ver todas las tareas →</button></div>
+            </section>
+          </div>
+
+          <div class="right-stack">
+            <section class="panel right-panel" id="vencimientos">
+              <div class="panel-head"><div><h2>Próximos vencimientos</h2><p>Fechas de trabajo del estudio</p></div><span class="month">ENERO 2027⌄</span></div>
+              <div class="deadline-list">
+                <div class="deadline"><div class="date-box"><b>03</b><small>ENE</small></div><div><b>Revisión SIRE compras</b><small>Naviera Costa Azul</small></div><span class="tag">SIRE</span></div>
+                <div class="deadline"><div class="date-box"><b>08</b><small>ENE</small></div><div><b>Declaración mensual</b><small>Talleres Miraflores</small></div><span class="tag">IGV/Renta</span></div>
+                <div class="deadline"><div class="date-box"><b>12</b><small>ENE</small></div><div><b>Entrega de informe</b><small>Pacífico Consultores</small></div><span class="tag">Cliente</span></div>
+              </div>
+              <div style="padding:0 17px 12px"><button class="quiet-link" onclick="showToast('Calendario: pendiente de conectar')">Abrir calendario →</button></div>
+            </section>
+
+            <section class="panel" id="integraciones">
+              <div class="panel-head"><div><h2>Conexiones y registros</h2><p>Estado de las fuentes por cliente</p></div><button class="quiet-link" onclick="showToast('Configuración de conexiones: pendiente')">Configurar</button></div>
+              <div class="integrations">
+                <div class="integration"><div class="integration-head"><b>SUNAT</b><span class="mini-state">3 por revisar</span></div><small>Buzón y avisos de clientes</small></div>
+                <div class="integration"><div class="integration-head"><b>SIRE</b><span class="mini-state">2 pendientes</span></div><small>Compras y ventas</small></div>
+                <div class="integration"><div class="integration-head"><b>SUNAFIL</b><span class="mini-state">Sin conectar</span></div><small>Notificaciones laborales</small></div>
+              </div>
+              <div class="bottom-note">La conexión real requiere autorización por cliente y credenciales configuradas de forma segura.</div>
+            </section>
+
+            <section class="panel" id="informes">
+              <div class="panel-head"><div><h2>Herramientas ALVAPEN</h2><p>Acceso desde el mismo espacio de trabajo</p></div></div>
+              <div class="deadline-list">
+                <div class="deadline"><div class="date-box">⌗</div><div><b>Rentas de trabajo</b><small>Calculadora anual y proyección</small></div><span class="tag">Abrir</span></div>
+                <div class="deadline"><div class="date-box">▦</div><div><b>Importador PDT PLAME</b><small>Validación local de plantilla</small></div><span class="tag">Abrir</span></div>
+              </div>
+            </section>
+          </div>
+        </div>
+        <p style="text-align:center;color:#97a2ad;font-size:9px;margin:11px 0 0">Prototipo de interfaz ALVAPEN · Todo el contenido visible es ficticio y no se guarda ni se envía.</p>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="clientModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="clientTitle"><div class="modal-top"><h2 id="clientTitle">Agregar cliente</h2><button class="close" aria-label="Cerrar" onclick="closeModal('client')">×</button></div><p>Vista de demostración: el registro se agrega solo a esta pantalla.</p><form id="clientForm"><div class="field"><label for="company">Razón social</label><input id="company" required placeholder="Ej. Empresa de ejemplo S.A.C."></div><div class="field"><label for="ruc">RUC (11 dígitos ficticios)</label><input id="ruc" inputmode="numeric" minlength="11" maxlength="11" pattern="[0-9]{11}" required placeholder="20123456789"></div><div class="modal-actions"><button type="button" class="btn" onclick="closeModal('client')">Cancelar</button><button class="btn primary" type="submit">Agregar cliente</button></div></form></div></div>
+  <div class="modal-backdrop" id="taskModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="taskTitle"><div class="modal-top"><h2 id="taskTitle">Crear tarea</h2><button class="close" aria-label="Cerrar" onclick="closeModal('task')">×</button></div><p>La tarea nueva se muestra en esta maqueta de manera temporal.</p><form id="taskForm"><div class="field"><label for="taskName">Tarea</label><input id="taskName" required placeholder="Ej. Revisar documentación del mes"></div><div class="field"><label for="taskClient">Cliente</label><input id="taskClient" placeholder="Empresa de ejemplo"></div><div class="modal-actions"><button type="button" class="btn" onclick="closeModal('task')">Cancelar</button><button class="btn primary" type="submit">Crear tarea</button></div></form></div></div>
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+    const modalIds = { client: 'clientModal', task: 'taskModal' };
+    function openModal(kind) { document.getElementById(modalIds[kind]).classList.add('open'); const first = document.querySelector('#' + modalIds[kind] + ' input'); if (first) first.focus(); }
+    function closeModal(kind) { document.getElementById(modalIds[kind]).classList.remove('open'); }
+    let toastTimer;
+    function showToast(message) { const el = document.getElementById('toast'); el.textContent = message; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2400); }
+    document.querySelectorAll('.nav button').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('.nav button').forEach(item => item.classList.remove('active'));
+      button.classList.add('active');
+      const target = document.getElementById(button.dataset.target);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else showToast('Esta sección se conectará en la siguiente etapa');
+    }));
+    document.getElementById('clientSearch').addEventListener('input', event => {
+      const query = event.target.value.toLowerCase().trim();
+      document.querySelectorAll('#clientRows tr').forEach(row => row.hidden = !row.textContent.toLowerCase().includes(query));
+    });
+    document.querySelectorAll('#taskList input').forEach(input => input.addEventListener('change', () => {
+      input.closest('.task').classList.toggle('done', input.checked);
+      const open = document.querySelectorAll('#taskList input:not(:checked)').length;
+      document.getElementById('taskCount').textContent = String(8 - (4 - open));
+    }));
+    document.getElementById('clientForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const name = document.getElementById('company').value.trim();
+      const ruc = document.getElementById('ruc').value.trim();
+      const initials = name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
+      const row = document.createElement('tr');
+      row.innerHTML = `<td><div class="client"><div class="client-mark"></div><div><b></b><small>Cliente nuevo · demo</small></div></div></td><td></td><td><span class="status pending">Por revisar</span></td><td>Sin definir</td><td>Alfredo</td>`;
+      row.querySelector('.client-mark').textContent = initials;
+      row.querySelector('.client b').textContent = name;
+      row.children[1].textContent = ruc;
+      document.getElementById('clientRows').prepend(row);
+      document.getElementById('clientCount').textContent = String(Number(document.getElementById('clientCount').textContent) + 1);
+      event.target.reset(); closeModal('client'); showToast('Cliente agregado a esta maqueta');
+    });
+    document.getElementById('taskForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const name = document.getElementById('taskName').value.trim();
+      const client = document.getElementById('taskClient').value.trim() || 'Sin cliente asignado';
+      const label = document.createElement('label'); label.className = 'task';
+      label.innerHTML = `<input type="checkbox"><span class="priority"></span><span class="task-copy"><b></b><small></small></span>`;
+      label.querySelector('.task-copy b').textContent = name;
+      label.querySelector('.task-copy small').textContent = client + ' · sin fecha · Alfredo';
+      label.querySelector('input').addEventListener('change', e => label.classList.toggle('done', e.target.checked));
+      document.getElementById('taskList').prepend(label);
+      document.getElementById('taskCount').textContent = String(Number(document.getElementById('taskCount').textContent) + 1);
+      event.target.reset(); closeModal('task'); showToast('Tarea agregada a esta maqueta');
+    });
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => backdrop.addEventListener('click', event => { if (event.target === backdrop) backdrop.classList.remove('open'); }));
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(el => el.classList.remove('open')); });
+  </script>
+</body>
+</html>
+
