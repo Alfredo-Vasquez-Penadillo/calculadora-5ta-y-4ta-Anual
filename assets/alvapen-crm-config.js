@@ -1,7 +1,5 @@
-// This file is public. Use only the project URL and publishable/anon key here.
-// Never add a Supabase secret/service-role key or any SUNAT credentials.
+// Public project URL and publishable key; database access is protected by RLS.
 window.ALVA_CRM_CONFIG = {
-  supabaseUrl: "",
-  publishableKey: ""
+  supabaseUrl: "https://kxedqxymbsbiqqhthmxo.supabase.co",
+  publishableKey: "sb_publishable_mpL974IsOCYAR_JxViW9ZA_6JOne6GO"
 };
-
