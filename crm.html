@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Panel privado de clientes y tareas de ALVAPEN.">
-  <title>ALVAPEN · CRM del estudio</title>
+  <meta name="description" content="Espacio integrado de trabajo de ALVAPEN: clientes, tareas y herramientas contables, tributarias y laborales.">
+  <title>ALVAPEN · Espacio de trabajo</title>
   <style>
     :root{--navy:#142c44;--blue:#28658b;--ink:#203247;--muted:#718096;--line:#e6ebf0;--bg:#f5f7fa;--green:#218265;--amber:#aa7620;--red:#bd5d5d}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
@@ -16,11 +16,12 @@
     .task-list{padding:0 15px 10px}.task{display:grid;grid-template-columns:19px 1fr auto;gap:9px;align-items:start;border-top:1px solid #f0f2f5;padding:11px 0}.task-check{width:17px;height:17px;border:1px solid #c8d2dc;background:white;border-radius:5px;color:white;padding:0;line-height:15px;font-size:11px}.task-check.done{background:var(--green);border-color:var(--green)}.task-title{font-size:10px;font-weight:800}.task-meta{font-size:9px;color:var(--muted);margin-top:3px}.task.done .task-title{text-decoration:line-through;color:#99a3ad}.priority{font-size:8px;font-weight:850;border-radius:99px;padding:4px 6px;background:#f1f3f5;color:#778391}.priority.high{color:var(--red);background:#fbefef}.priority.normal{color:var(--amber);background:#fff5e2}.due-list{padding:0 15px 9px}.due{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #f0f2f5}.due b{display:block;font-size:10px}.due small{display:block;color:var(--muted);font-size:9px;margin-top:2px}.due-date{color:var(--navy);font-size:10px;font-weight:850;white-space:nowrap}.empty{padding:20px 15px;color:var(--muted);font-size:11px;text-align:center}.team-note{font-size:10px;color:var(--muted);padding:0 16px 15px}.toast{position:fixed;right:18px;bottom:18px;padding:11px 14px;border-radius:9px;background:var(--navy);color:white;font-size:11px;box-shadow:0 10px 30px #142c4430;z-index:8}.modal{width:min(480px,calc(100% - 30px));border:0;border-radius:15px;padding:20px;box-shadow:0 20px 70px #142c4440}.modal::backdrop{background:#142c4470}.modal h2{font-size:16px;color:var(--navy);margin:0}.modal-top{display:flex;justify-content:space-between;align-items:center}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.close{border:0;border-radius:7px;background:#f1f4f6;color:#65778a;font-size:18px;width:28px;height:28px}
     @media(max-width:760px){.wrap{padding:0 14px}.metrics{grid-template-columns:1fr 1fr;gap:8px}.grid{grid-template-columns:1fr}.head{display:block}.head .btn{margin-top:12px}.top-in{height:58px}.who{display:none}h1{font-size:23px}.panel-head{align-items:flex-start}}
   </style>
-  <link rel="stylesheet" href="./assets/alvapen-workspace.css?v=1">
+  <link rel="stylesheet" href="./assets/alvapen-integrated-tools.css?v=1">
+  <link rel="stylesheet" href="./assets/alvapen-workspace.css?v=2">
 </head>
-<body>
-  <header class="top"><div class="wrap top-in"><div class="brand"><span class="mark">A</span><span>ALVAPEN <span style="font-size:10px;font-weight:650;letter-spacing:0;color:#8291a0">· CRM DEL ESTUDIO</span></span></div><div class="top-right"><a class="btn" href="./">Portal de herramientas</a><span class="who" id="who"></span><button class="btn hidden" id="signOut">Cerrar sesión</button></div></div></header>
-  <main class="wrap">
+<body data-rmv-vigente="1230" data-rmv-vigencia="2026-10-01" data-rmv-futura="1300">
+  <header class="top"><div class="wrap top-in"><div class="brand"><span class="mark">A</span><span>ALVAPEN <span style="font-size:10px;font-weight:650;letter-spacing:0;color:#8291a0">· ESPACIO DE TRABAJO</span></span></div><div class="top-right"><span class="who" id="who"></span><button class="btn hidden" id="signOut">Cerrar sesión</button></div></div></header>
+  <div class="wrap page-main" id="pageMain">
     <section class="notice hidden" id="setupNotice"><b>Falta configurar el acceso del CRM</b><span>Agrega la URL y la llave pública de tu proyecto Supabase en <code>assets/alvapen-crm-config.js</code>. Sigue la guía <code>docs/alvapen-crm-setup.md</code>. No pegues una llave secreta ni una Clave SOL en este archivo.</span></section>
     <section class="notice hidden" id="memberNotice"></section>
     <section class="login-card hidden" id="loginPanel"><div class="eyebrow">ESPACIO PRIVADO DEL ESTUDIO</div><h1>Inicia sesión</h1><p class="sub">Entra con la cuenta que te invitó el administrador de ALVAPEN.</p><form id="loginForm"><div class="field"><label for="email">Correo electrónico</label><input id="email" name="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">Contraseña</label><input id="password" name="password" type="password" autocomplete="current-password" required></div><div class="auth-error" id="loginError" role="alert"></div><button class="btn primary" id="loginButton" type="submit">Ingresar con contraseña</button></form><button class="btn" id="sendOtpButton" type="button">Enviar acceso al correo</button><form id="otpForm" class="hidden"><div class="field"><label for="otpCode">Código de seis dígitos</label><input id="otpCode" name="token" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required></div><button class="btn primary" id="verifyOtpButton" type="submit">Ingresar con código</button></form><button class="btn" id="resetPasswordButton" type="button">Crear o recuperar contraseña</button><p class="login-foot">Puedes entrar con contraseña o con enlace/código de un solo uso. El registro abierto está desactivado; solo ingresan miembros invitados.</p></section>
@@ -108,24 +109,1074 @@
             </div>
           </section>
           <section class="hidden" id="workspaceToolView" aria-live="polite">
-            <div class="workspace-tool-head">
-              <div><div class="eyebrow">MÓDULO ALVAPEN</div><h1 id="workspaceToolTitle">Herramientas</h1><p id="workspaceToolDescription"></p></div>
-              <div class="workspace-tool-head-actions"><a class="btn" id="workspaceToolOpenLink" href="./" target="_blank" rel="noopener noreferrer">Abrir aparte ↗</a><button class="btn" id="workspaceHomeAction" type="button">Volver al resumen</button></div>
-            </div>
-            <div class="workspace-frame-shell hidden" id="workspaceIndexShell"><iframe id="workspaceIndexFrame" title="Herramientas del portal ALVAPEN" loading="lazy"></iframe></div>
-            <div class="workspace-frame-shell hidden" id="workspacePlameShell"><iframe id="workspacePlameFrame" title="Importador PDT PLAME de ALVAPEN" loading="lazy"></iframe></div>
+            <div class="workspace-tool-head"><div><div class="eyebrow">MÓDULO ALVAPEN</div><h1 id="workspaceToolTitle">Herramientas</h1><p id="workspaceToolDescription"></p></div><button class="btn" id="workspaceHomeAction" type="button">Volver al resumen</button></div>
+            <div id="alvapenToolsRoot" class="alvapen-tools-root">
+
+<div id="portalView" class="portal-view">
+  <div class="portal-top">
+    <div class="portal-nav">
+      <div class="portal-brand">ALVAPEN<small>ESTUDIO CONTABLE · TRIBUTARIO · LABORAL</small></div>
+      <div class="portal-nav-actions">
+        <a class="portal-news-nav" href="#alvapen-noticias">Noticias</a>
+        <div class="portal-badge">Herramientas Profesionales</div>
+      </div>
+    </div>
+    <div class="portal-hero">
+      <div class="portal-hero-grid">
+        <div>
+          <div class="portal-eyebrow">Sistema profesional</div>
+          <h1>Tu centro profesional de contabilidad y gestión.</h1>
+          <p>Herramientas contables, tributarias y laborales en un solo lugar, con validaciones claras, accesos rápidos y actualización diaria de información oficial.</p>
+          <div class="alv-rmv-status" role="note" aria-label="Remuneración Mínima Vital vigente">
+            <div class="alv-rmv-status-main"><span class="alv-rmv-status-dot"></span><div><strong>RMV vigente: S/ 1,230.00</strong><small>Desde el 01/10/2026 · D.S. N.º 015-2026-TR</small></div></div>
+            <div class="alv-rmv-status-future">Próximo tramo: S/ 1,300 · 2027</div>
+          </div>
+          <div class="portal-search"><span>⌕</span><input id="portalSearch" placeholder="Buscar una herramienta..." oninput="filterPortal()"></div>
+        </div>
+        <div class="portal-side">
+          <div class="portal-logo-hero">
+            
+          </div>
+          <div class="portal-kpi">Herramientas Profesionales</div>
+          <p>Un espacio central para convertir tareas repetitivas en procesos claros, verificables y reutilizables.</p>
+          <div class="portal-stats">
+            <div class="portal-stat"><b>6</b><span>Herramientas disponibles</span></div>
+            <div class="portal-stat"><b>8</b><span>En desarrollo</span></div>
+            <div class="portal-stat"><b>4</b><span>Áreas profesionales</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="portal-main">
+    <div class="portal-section-head"><h2>Herramientas profesionales</h2><p>Accede primero a las herramientas disponibles. Las demás se irán incorporando progresivamente.</p></div>
+    <div class="portal-grid" id="portalCards">
+      <a class="portal-card portal-available portal-feature crm-card" data-name="crm clientes tareas equipo estudio privado" href="#inicio" onclick="showWorkspaceHome();return false;">
+        <div class="portal-icon">👥</div>
+        <h3>CRM del estudio</h3>
+        <p>Clientes, responsables, tareas y próximos vencimientos en un espacio privado para el equipo.</p>
+        <span class="portal-action">ABRIR ESPACIO DE TRABAJO →</span>
+      </a>
+<a id="plan-contable-card" class="portal-card portal-available accounting-plan-card"
+   data-name="plan contable actualizado empresarial gubernamental financiero PCGE PCG SBS NIC NIIF contabilidad"
+   href="#plan-contable" onclick="showPlanContable();return false">
+  <div class="portal-icon">▦</div>
+  <h3>Plan Contable Actualizado</h3>
+  <p>Empresarial · Gubernamental · Financiero · NIC · NIIF</p>
+  <span class="portal-action">Abrir herramienta →</span>
+</a>
+
+      
+<a class="portal-card portal-available" data-name="importador planilla excel PDT PLAME TXT validación trabajadores" href="#plame" onclick="showPlame();return false;">
+  <div class="portal-icon">📋</div>
+  <h3>Importador de planillas · PDT PLAME</h3>
+  <p>Sube la plantilla maestra ALVAPEN, valida trabajadores y revisa inconsistencias antes de preparar la importación.</p>
+  <span class="portal-action">ABRIR IMPORTADOR →</span>
+</a>
+      <a class="portal-card portal-available" data-name="detracciones generador txt pago masivo sunat spot proveedor adquiriente" href="#detracciones" onclick="showDetracciones();return false">
+  <div class="portal-icon">💳</div>
+  <h3>Detracciones · Generador TXT masivo</h3>
+  <p>Registra operaciones directamente en la página como Adquiriente o Proveedor y genera el TXT para Pago Masivo SUNAT.</p>
+  <span class="portal-action">ABRIR GENERADOR →</span>
+</a>
+      <a class="portal-card portal-available portal-feature trabajo-integral-card" data-name="trabajo rentas cuarta quinta categoria trabajador hogar planilla beneficios laboral" href="#trabajo" onclick="showTrabajoHub();return false">
+  <div class="portal-icon">👔</div>
+  <h3>Trabajo · Rentas + Gestión laboral</h3>
+  <p>Una sola herramienta para rentas de 4ta y 5ta categoría, trabajador del hogar y planilla, organizada en subpáginas congruentes.</p>
+  <span class="portal-action">ABRIR CENTRO DE TRABAJO →</span>
+</a>
+      <a class="portal-card soon" data-name="igv" href="#" onclick="return false"><div class="portal-icon">🧾</div><h3>IGV</h3><p>Determinación y análisis de IGV mensual.</p><span class="portal-action">PRÓXIMAMENTE</span></a>
+      <a class="portal-card soon" data-name="renta" href="#" onclick="return false"><div class="portal-icon">📊</div><h3>Renta</h3><p>Herramientas para determinaciones y proyecciones del impuesto a la renta.</p><span class="portal-action">PRÓXIMAMENTE</span></a>
+      <a class="portal-card portal-available" data-name="sunat sol declaraciones pagos tramites consultas renta anual tipo de cambio" href="#sunat" onclick="showSunat();return false"><div class="portal-icon">🏛️</div><h3>SUNAT</h3><p>Acceso directo a SOL, declaraciones, pagos, trámites, consultas y tipo de cambio oficial.</p><span class="portal-action">ABRIR SUNAT →</span></a>
+      <a class="portal-card soon" data-name="vinculacion economica" href="#" onclick="return false"><div class="portal-icon">🔗</div><h3>Vinculación económica</h3><p>Evaluación de supuestos y límites aplicables.</p><span class="portal-action">PRÓXIMAMENTE</span></a>
+      <a class="portal-card soon" data-name="retenciones percepciones" href="#" onclick="return false"><div class="portal-icon">📑</div><h3>Retenciones y percepciones</h3><p>Cálculo y revisión de operaciones sujetas a estos regímenes.</p><span class="portal-action">PRÓXIMAMENTE</span></a>
+      <a class="portal-card soon" data-name="contratos" href="#" onclick="return false"><div class="portal-icon">📄</div><h3>Contratos</h3><p>Plantillas y generadores de contratos laborales y de servicios.</p><span class="portal-action">PRÓXIMAMENTE</span></a>
+      <a class="portal-card soon" data-name="conversores" href="#" onclick="return false"><div class="portal-icon">💵</div><h3>Conversores</h3><p>Conversiones y cálculos rápidos de uso diario.</p><span class="portal-action">PRÓXIMAMENTE</span></a>
+    </div>
+  </div>
+
+<section class="portal-news" id="alvapen-noticias">
+  <div class="portal-news-head">
+    <div>
+      <div class="portal-eyebrow">Actualidad profesional</div>
+      <h2>Noticias y novedades</h2>
+      <p>Información de SUNAT y del Diario Oficial El Peruano, actualizada automáticamente cada día.</p>
+    </div>
+    <div class="portal-news-date">Actualización automática diaria</div>
+  </div>
+  <div class="portal-news-grid">
+    <article class="portal-news-card portal-news-loading">
+      <div class="portal-news-source">Actualizando información oficial…</div>
+      <p>Consultando las últimas publicaciones disponibles.</p>
+    </article>
+  </div>
+</section>
+
+  <div class="portal-footer-wrap"><div class="portal-footer"><strong>ALVAPEN</strong> · Estudio Contable · Tributario · Laboral<br>Herramientas profesionales para simplificar el trabajo.</div></div>
+</div>
+
+
+
+
+
+<div id="sunatView" class="sunat-view" style="display:none">
+<div id="alvapen-previsional-box" class="alvapen-previsional-box">
+  <div>
+    <span class="previsional-kicker">SBS · SISTEMA PRIVADO DE PENSIONES</span>
+    <h2>Consulta previsional rápida</h2>
+    <p>Acceso directo al Reporte de Situación Previsional. La SBS indica que su constancia permite conocer la AFP de afiliación, código, tipo de comisión y otros datos; el reporte es informativo.</p>
+  </div>
+  <a href="https://servicios.sbs.gob.pe/ReporteSituacionPrevisional/Afil_Consulta.aspx" target="_blank" rel="noopener">Consultar afiliación AFP →</a>
+</div>
+
+  <div class="sunat-top">
+    <div class="sunat-nav">
+      <button class="sunat-back" onclick="showPortal()">← Volver a ALVAPEN</button>
+      <div class="sunat-brand">
+        <span class="sunat-mark">S</span>
+        <div><strong>SUNAT</strong><small>Operaciones y servicios oficiales</small></div>
+      </div>
+      <a class="sunat-official" href="https://www.sunat.gob.pe/sol.html" target="_blank" rel="noopener">Abrir SUNAT SOL ↗</a>
+    </div>
+    <div class="sunat-hero">
+      <div>
+        <span class="sunat-eyebrow">PLATAFORMA TRIBUTARIA</span>
+<h1>SUNAT, integrado en ALVAPEN.</h1>
+        <p>Accede desde una interfaz unificada a los principales servicios de SUNAT. Los accesos se mantienen enlazados con las plataformas oficiales.</p>
+      </div>
+      <div class="sunat-hero-card">
+        <span>Fuente oficial</span>
+        <strong>SUNAT Operaciones en Línea</strong>
+        <a href="https://www.sunat.gob.pe/sol.html" target="_blank" rel="noopener">Ingresar a SOL →</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="sunat-main">
+    <section class="sunat-section">
+      <div class="sunat-section-head">
+        <div><span>OPERACIONES EN LÍNEA</span><h2>Servicios de SUNAT SOL</h2></div>
+        <a href="https://www.sunat.gob.pe/sol.html" target="_blank" rel="noopener">Sitio oficial ↗</a>
+      </div>
+      <div class="sunat-grid">
+
+      <a class="sunat-service-card alvapen-sbs-afp" href="https://servicios.sbs.gob.pe/ReporteSituacionPrevisional/Afil_Consulta.aspx" target="_blank" rel="noopener">
+        <div class="sunat-service-icon">◎</div>
+        <div class="sunat-service-content">
+          <span class="sunat-service-kicker">SBS · PENSIONES</span>
+          <h3>Consulta de Afiliación AFP</h3>
+          <p>Consulta el Reporte de Situación Previsional para verificar en qué AFP está afiliado un trabajador y sus datos previsionales.</p>
+          <span class="sunat-service-action">Abrir consulta SBS ↗</span>
+        </div>
+      </a>
+
+        <a class="sunat-card" href="https://www.sunat.gob.pe/sol.html" target="_blank" rel="noopener">
+          <div class="sunat-card-icon">▣</div>
+          <h3>Mis declaraciones y pagos</h3>
+          <p>Acceso a declaración y pago de IGV–Renta mensual, retenciones, percepciones y consultas de detracciones.</p>
+          <span>INGRESAR A SOL →</span>
+        </a>
+        <a class="sunat-card" href="https://www.sunat.gob.pe/sol.html" target="_blank" rel="noopener">
+          <div class="sunat-card-icon">⌕</div>
+          <h3>Mis trámites y consultas</h3>
+          <p>Acceso a trámites y consultas virtuales para personas, empresas y operadores de comercio exterior.</p>
+          <span>INGRESAR A SOL →</span>
+        </a>
+        <a class="sunat-card" href="https://www.sunat.gob.pe/sol.html" target="_blank" rel="noopener">
+          <div class="sunat-card-icon">R</div>
+          <h3>Renta anual · Personas</h3>
+          <p>Acceso al servicio oficial para declaración y pago del Impuesto a la Renta Anual de personas naturales.</p>
+          <span>IR A RENTA ANUAL →</span>
+        </a>
+        <a class="sunat-card" href="https://www.sunat.gob.pe/sol.html" target="_blank" rel="noopener">
+          <div class="sunat-card-icon">E</div>
+          <h3>Renta anual · Empresas</h3>
+          <p>Acceso al servicio oficial para declaración y pago del Impuesto a la Renta Anual de empresas.</p>
+          <span>IR A RENTA ANUAL →</span>
+        </a>
+        <a class="sunat-card" href="https://www.sunat.gob.pe/sol.html" target="_blank" rel="noopener">
+          <div class="sunat-card-icon">$</div>
+          <h3>Pagos sin Clave SOL</h3>
+          <p>Boleta de pago, pagos varios, NPS y otros servicios disponibles sin iniciar sesión en SOL.</p>
+          <span>INGRESAR →</span>
+        </a>
+        <a class="sunat-card" href="https://centrovirtual.sunat.gob.pe/" target="_blank" rel="noopener">
+          <div class="sunat-card-icon">🔐</div>
+          <h3>Clave SOL</h3>
+          <p>Genera o recupera tu Clave SOL y consulta información para acceder de forma segura a los servicios virtuales.</p>
+          <span>CENTRO VIRTUAL SUNAT →</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="sunat-section sunat-tc-section">
+      <div class="sunat-section-head">
+        <div><span>FUENTE OFICIAL SUNAT</span><h2>Tipo de cambio del mes</h2></div>
+        <a href="https://e-consulta.sunat.gob.pe/cl-at-ittipcam/tcS01Alias" target="_blank" rel="noopener">Consulta oficial ↗</a>
+      </div>
+
+      <div class="sunat-tc-toolbar">
+        <div>
+          <label for="sunatTcMonth">Mes a consultar</label>
+          <select id="sunatTcMonth" onchange="updateSunatTc()"></select>
+        </div>
+        <div class="sunat-tc-status" id="sunatTcStatus">Cargando consulta oficial…</div>
+      </div>
+
+      <div class="sunat-tc-note">
+        <strong>Tipo de Cambio Mensual · SUNAT</strong>
+        <span>La consulta utiliza la fuente oficial de SUNAT. Puedes cambiar el mes y abrir la consulta original en una nueva pestaña.</span>
+      </div>
+
+      <div class="sunat-tc-frame-wrap">
+        <iframe id="sunatTcFrame" title="Tipo de Cambio Oficial SUNAT" loading="lazy"></iframe>
+      </div>
+
+      <div class="sunat-tc-footer">
+        <span>Fuente: SUNAT · Consulta de tipo de cambio</span>
+        <a id="sunatTcOfficialLink" href="https://e-consulta.sunat.gob.pe/cl-at-ittipcam/tcS01Alias" target="_blank" rel="noopener">Abrir el mes directamente en SUNAT ↗</a>
+      </div>
+    </section>
+
+    <section class="sunat-info-grid">
+      <div class="sunat-info-card">
+        <span>01</span>
+        <h3>Fuente oficial</h3>
+        <p>ALVAPEN no sustituye a SUNAT: los accesos de operaciones y consultas sensibles llevan al sitio oficial.</p>
+      </div>
+      <div class="sunat-info-card">
+        <span>02</span>
+        <h3>Tipo de cambio</h3>
+        <p>SUNAT indica que la cotización publicada corresponde al cierre de la SBS del día anterior y que, si no hay publicación, se utiliza el día inmediato anterior.</p>
+      </div>
+      <div class="sunat-info-card">
+        <span>03</span>
+        <h3>Uso tributario</h3>
+        <p>Para efectos del Impuesto a la Renta, SUNAT señala que debe tomarse el tipo de cambio de cierre al 31 de diciembre del ejercicio correspondiente.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="laboralView" class="laboral-view">
+  <div class="laboral-head"><button type="button" class="alv-home-btn" onclick="showTrabajoHub();return false;" aria-label="Volver al portal ALVAPEN" title="Volver al portal ALVAPEN">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8"/><path d="M5.5 9.8V21h13V9.8"/><path d="M9.5 21v-6h5v6"/></svg>
+</button><div class="laboral-head-inner">
+    <div class="laboral-eyebrow">ALVAPEN · Herramientas Profesionales</div>
+    <h1>Trabajador del hogar · Gestión integral</h1>
+    <p>Calcula beneficios, genera documentos y, cuando corresponda, integra la remuneración del trabajador del hogar con la renta de cuarta y quinta categoría.</p>
+  </div></div>
+
+  <div class="laboral-wrap">
+    <div class="laboral-toolbar lab-print-hide">
+      <button class="lab-back" onclick="showTrabajoHub()">← Volver a Trabajo · Rentas + Gestión laboral</button>
+      <span class="lab-status">● Ley N.º 31047 · D.S. N.º 009-2021-TR</span>
+    </div>
+
+    <div class="lab-grid lab-print-hide">
+      <button class="lab-tab active" data-lab-tab="beneficios">📊 Beneficios y cálculos</button>
+      <button class="lab-tab" data-lab-tab="planilla">🧾 Planilla</button>
+      <button class="lab-tab" data-lab-tab="obligaciones">✅ ¿Qué debe cumplir el empleador?</button>
+      <button class="lab-tab" data-lab-tab="boleta">🧾 Boleta de pago</button>
+      <button class="lab-tab" data-lab-tab="contrato">📄 Contrato</button>
+      <button class="lab-tab" data-lab-tab="liquidacion">💰 Liquidación al cese</button>
+    </div>
+
+    <section class="lab-panel active" id="lab-beneficios">
+      <div class="lab-card">
+        <div class="lab-section-title"><div><h2>Gestión laboral del trabajador del hogar</h2>
+
+<div class="alv-module-choice">
+  <div class="alv-choice-title">¿Qué necesitas hacer?</div>
+  <div class="alv-choice-grid">
+    <button type="button" class="alv-choice active" data-choice="laboral">
+      <b>Gestión laboral</b><small>Beneficios, boleta, contrato y liquidación.</small>
+    </button>
+    <button type="button" class="alv-choice" data-choice="renta">
+      <b>Renta 4ta / 5ta</b><small>Integrar ingresos para la proyección anual.</small>
+    </button>
+  </div>
+</div>
+<div id="alvapen-help-v14" class="alv-help">
+  <div class="alv-help-icon">?</div>
+  <div class="alv-help-content">
+    <div class="alv-help-title">¿Es tu primera vez?</div>
+    <div class="alv-help-text">No necesitas conocer de leyes laborales. Ingresa los datos básicos del trabajador y la herramienta calculará automáticamente sus principales beneficios.</div>
+  </div>
+</div>
+
+<div class="alv-steps">
+  <div class="alv-step">
+    <span>1</span>
+    <div><b>Ingresa la remuneración</b><small>Coloca el sueldo mensual pactado.</small></div>
+  </div>
+  <div class="alv-step">
+    <span>2</span>
+    <div><b>Marca lo que corresponda</b><small>Por ejemplo: asignación familiar, residencia o bonificación.</small></div>
+  </div>
+  <div class="alv-step">
+    <span>3</span>
+    <div><b>Revisa los resultados</b><small>Encontrarás gratificaciones, CTS, vacaciones, aportes y costo estimado.</small></div>
+  </div>
+</div>
+
+<p class="lab-hint alv-intro-final">Completa los datos de abajo. Los resultados se actualizarán automáticamente.</p>
+
+<div class="lab-fields">
+          <label>Remuneración mensual<input id="lab-salary" type="number" min="0" step="0.01" value=""></label>
+          <label class="lab-check lab-family-compact"><input id="lab-family" type="checkbox"> <span>Asignación familiar</span><small>Automática: 10% de la RMV vigente</small></label>
+          <label>RMV vigente<input id="lab-rmv" type="number" min="0" step="0.01" value="1230" readonly><div class="alv-rmv-note">RMV vigente: S/ 1,230.00 · <a href="https://emprender.sunat.gob.pe/principales-impuestos/planilla/obligaciones-con-mis-trabajadores" target="_blank" rel="noopener">fuente SUNAT ↗</a></div></label>
+          <label>Fecha de inicio<input id="lab-start" type="date" value=""></label>
+          <label>Fecha de cálculo<input id="lab-end" type="date" value=""></label>
+          <label>Horas diarias<input id="lab-hours" type="number" min="0" max="24" step="0.01" value=""></label>
+          <label>Días trabajados por semana<input id="lab-days" type="number" min="1" max="7" step="1" value=""></label>
+          <label>Seguro de salud<select id="lab-health"><option value="essalud">EsSalud · 9%</option><option value="eps">EPS · bonificación 6.75%</option></select></label>
+          <label>Sistema de pensiones<select id="lab-pension"><option value="none">Sin retención</option><option value="onp">ONP · 13%</option><option value="afp">AFP · tasas SBS vigentes</option></select></label>
+          <label>Esquema de comisión AFP<select id="lab-afp-mode">
+<option value="mixta" selected>Comisión mixta / saldo</option>
+<option value="flujo">Comisión sobre remuneración (flujo)</option>
+</select></label>
+<label>AFP<select id="lab-afp"><option value="habitat">Hábitat</option><option value="integra">Integra</option><option value="prima">Prima</option><option value="profuturo">Profuturo</option></select></label>
+          <div class="lab-info" id="lab-afp-rate-note">SBS: septiembre 2026 · se calcula 10% fondo + comisión sobre flujo + prima de seguro.</div>
+          <label>Conceptos regulares computables<input id="lab-regular" type="number" min="0" step="0.01" value=""></label><label>Gratificación diciembre anterior percibida<input id="lab-prev-grati" type="number" min="0" step="0.01" value=""></label>
+          <label>Horas extras 25% en el periodo<input id="lab-ot25" type="number" min="0" step="0.01" value=""></label>
+          <label>Horas extras 35% en el periodo<input id="lab-ot35" type="number" min="0" step="0.01" value=""></label>
+        </div>
+        <div class="lab-checks">
+          <label class="lab-check"><input id="lab-residence" type="checkbox"> Con residencia</label>
+          <label class="lab-check"><input id="lab-include-bonus" type="checkbox" checked> Bonificación extraordinaria</label>
+          <label class="lab-check"><input id="lab-cts-eligible" type="checkbox" checked> Jornada promedio ≥ 4 h: CTS</label>
+          <label class="lab-check"><input id="lab-holiday" type="checkbox"> Trabajo en feriado sin descanso sustitutorio</label>
+        </div>
+        <div class="lab-info" id="lab-residence-box"><strong>Sin residencia:</strong> la persona trabajadora no reside en el domicilio del empleador. Si marcas <b>Con residencia</b>, se activan las condiciones de alojamiento y alimentación adecuadas como condiciones de trabajo, sin formar parte de la remuneración.</div>
+        <div class="lab-info">Para jornada completa, la remuneración no puede ser inferior a la RMV. Para trabajo por horas o fracción, la remuneración es proporcional. La alimentación y alojamiento que corresponda son condiciones de trabajo y no forman parte de la remuneración. </div>
+      </div>
+
+      <div class="lab-card">
+        
+<div id="renta-laboral-integration" class="alv-integration">
+  <div>
+    <div class="alv-integration-title">Integrar con Renta de trabajo</div>
+    <div class="alv-integration-text">
+      La remuneración del trabajador del hogar es renta de quinta categoría. Puedes llevarla a la calculadora anual para integrarla con otros empleadores y, si corresponde, con rentas de cuarta categoría.
+    </div>
+  </div>
+  <button type="button" class="lab-btn secondary" onclick="integrarHogarEnRenta()">Integrar en Renta 4ta / 5ta →</button>
+</div>
+<h2>Resultados</h2><div id="alv-result-help-v14" class="alv-section-note"><b>¿Qué significa?</b> Aquí se muestran los importes que corresponden según los datos ingresados. Puedes modificar cualquier dato y los resultados se actualizarán automáticamente.</div>
+        <div class="lab-result-grid">
+          <div class="lab-metric"><span>Remuneración computable</span><strong id="lab-rem">S/ 0.00</strong></div>
+          <div class="lab-metric"><span>EsSalud · empleador</span><strong id="lab-essalud">S/ 0.00</strong></div>
+          <div class="lab-metric"><span>Pensión · trabajador</span><strong id="lab-pension-out">S/ 0.00</strong></div>
+          <div class="lab-metric"><span>Costo mensual ordinario</span><strong id="lab-cost">S/ 0.00</strong></div>
+        </div>
+        <table class="lab-table">
+          <thead><tr><th>Concepto</th><th>Base</th><th>Resultado</th></tr></thead>
+          <tbody>
+            <tr><td>Gratificación Fiestas Patrias</td><td>1/6 de la remuneración computable × meses completos</td><td id="lab-grati-jul">S/ 0.00</td></tr>
+            <tr><td>Bonificación · julio</td><td>9% EsSalud / 6.75% EPS</td><td id="lab-bonus-jul">S/ 0.00</td></tr>
+            <tr><td>Gratificación Navidad</td><td>1/6 de la remuneración computable × meses completos</td><td id="lab-grati-dec">S/ 0.00</td></tr>
+            <tr><td>Bonificación · diciembre</td><td>9% EsSalud / 6.75% EPS</td><td id="lab-bonus-dec">S/ 0.00</td></tr>
+            <tr><td>CTS · mayo / noviembre</td><td>50% de la remuneración computable + 1/6 de la gratificación percibida, proporcional</td><td id="lab-cts">S/ 0.00</td></tr>
+            <tr><td>Vacaciones anuales</td><td>30 días</td><td id="lab-vac">S/ 0.00</td></tr>
+            <tr><td>Horas extras</td><td>25% primeras 2 h / 35% siguientes</td><td id="lab-overtime">S/ 0.00</td></tr>
+            <tr><td>Feriado trabajado sin descanso sustitutorio</td><td>Día trabajado + sobretasa 100%</td><td id="lab-holiday-out">S/ 0.00</td></tr>
+          </tbody>
+        </table>
+        <div class="lab-card" style="margin-top:16px">
+          <h3 style="margin-top:0">Calendario de beneficios · proyección</h3>
+          <table class="lab-table">
+            <thead><tr><th>Beneficio</th><th>Base de cálculo</th><th>Importe</th><th>Pago / depósito</th></tr></thead>
+            <tbody>
+              <tr><td>CTS – mayo</td><td>½ × (remuneración computable + 1/6 de la gratificación de diciembre anterior)</td><td id="lab-cts-may">S/ 0.00</td><td>Dentro de los primeros 15 días de mayo</td></tr>
+              <tr><td>Gratificación – julio</td><td>Remuneración computable × meses completos / 6</td><td id="lab-july-total">S/ 0.00</td><td>Primera quincena de julio</td></tr>
+              <tr><td>CTS – noviembre</td><td>½ × (remuneración computable + 1/6 de la gratificación de julio percibida)</td><td id="lab-cts-nov">S/ 0.00</td><td>Dentro de los primeros 15 días de noviembre</td></tr>
+              <tr><td>Gratificación – diciembre</td><td>Remuneración computable × meses completos / 6</td><td id="lab-dec-total">S/ 0.00</td><td>Primera quincena de diciembre</td></tr>
+            </tbody>
+          </table>
+          <div class="lab-note">La bonificación extraordinaria se muestra dentro del pago total de cada gratificación cuando está marcada. La CTS se calcula por el semestre correspondiente y se prorratea según los meses completos laborados; para mayo usa la gratificación de diciembre anterior y para noviembre, la gratificación de julio.</div>
+        </div>
+        <div class="lab-black">
+          <h3>Caja Negra · costo anual estimado</h3>
+          <table><tbody>
+            <tr><td>12 remuneraciones</td><td id="lab-cost-salary">S/ 0.00</td></tr>
+            <tr><td>EsSalud anual</td><td id="lab-cost-health">S/ 0.00</td></tr>
+            <tr><td>2 gratificaciones (julio + diciembre)<small id="lab-cost-grati-note-v29" style="display:block;opacity:.75;font-size:11px">Suma de ambas gratificaciones proyectadas</small></td><td id="lab-cost-grati">S/ 0.00</td></tr>
+            <tr><td>2 bonificaciones extraordinarias</td><td id="lab-cost-bonus">S/ 0.00</td></tr>
+            <tr><td>CTS</td><td id="lab-cost-cts">S/ 0.00</td></tr>
+            <tr><td>Vacaciones</td><td id="lab-cost-vac">S/ 0.00</td></tr>
+            <tr><td><strong>Costo anual referencial</strong></td><td id="lab-cost-total"><strong>S/ 0.00</strong></td></tr>
+          </tbody></table>
+        </div>
+        <div class="lab-note">La CTS se calcula separadamente para mayo y noviembre: para mayo se incorpora 1/6 de la gratificación de diciembre anterior y para noviembre 1/6 de la gratificación de julio. Para una liquidación por cese se usa la última gratificación percibida que corresponda al periodo. En una liquidación por cese se usa la última gratificación percibida que corresponda al periodo de CTS.</div>
+      </div>
+    </section>
+
+    
+<section class="lab-panel" id="lab-planilla">
+  <div class="lab-card">
+    <h2>Mini planilla del trabajador del hogar</h2>
+    <p class="lab-hint">Resumen mensual calculado automáticamente con los datos de <b>Beneficios y cálculos</b>.</p>
+    <div class="alv-payroll-guide">
+      <div><b>1. Sueldo bruto</b><span>Remuneración antes del descuento de pensión.</span></div>
+      <div><b>2. Descuentos</b><span>ONP o AFP según el sistema elegido.</span></div>
+      <div><b>3. Sueldo neto</b><span>Importe estimado que recibe el trabajador.</span></div>
+    </div>
+    <div class="lab-result-grid alv-payroll-metrics">
+      <div class="lab-metric"><span>Remuneración bruta</span><strong id="pay-bruto">S/ 0.00</strong></div>
+      <div class="lab-metric"><span>ONP / AFP</span><strong id="pay-pension">S/ 0.00</strong><small id="pay-pension-rate" class="alv-rate"></small></div>
+      <div class="lab-metric"><span>Sueldo neto</span><strong id="pay-neto">S/ 0.00</strong></div>      <div class="lab-metric"><span>EsSalud · empleador</span><strong id="pay-essalud">S/ 0.00</strong></div>
+    </div>
+    <div class="alv-payroll-table">
+      <div><span>Remuneración básica</span><b id="pay-basic">S/ 0.00</b></div>
+      <div><span>Asignación familiar</span><b id="pay-family">S/ 0.00</b></div>
+      <div><span>Conceptos regulares computables</span><b id="pay-regular">S/ 0.00</b></div>
+      <div><span>Horas extras</span><b id="pay-overtime">S/ 0.00</b></div>
+      <div class="total"><span>Sueldo bruto</span><b id="pay-bruto-detail">S/ 0.00</b></div>
+      <div><span>Descuento ONP / AFP</span><b id="pay-pension-detail">S/ 0.00</b></div>
+      <div class="total highlight"><span>Sueldo neto a pagar</span><b id="pay-neto-detail">S/ 0.00</b></div>
+    </div>
+    <div class="alv-payroll-actions">
+          <button type="button" class="lab-btn gold" onclick="generateBoletaFromPlanillaV27()">🧾 Generar boleta de pago</button>
+          <button type="button" class="lab-btn secondary" onclick="printPlanillaOnlyV28()">🖨️ Imprimir planilla</button>
+        </div>
+        <div class="alv-payroll-note"><b>Importante:</b> EsSalud es un aporte del empleador y no se descuenta del sueldo del trabajador. La tasa de AFP depende del esquema de comisión y de la AFP seleccionada.</div>
+  </div>
+</section>
+
+<section class="lab-panel" id="lab-obligaciones">
+      <div class="lab-card">
+        <h2>Obligaciones y derechos esenciales</h2>
+        <p class="lab-hint">Lista de control para que el empleador no omita pasos laborales, previsionales o documentarios.</p>
+        <div class="lab-obligations">
+          <div class="lab-ob"><b>📄 Contrato escrito</b><small>Debe celebrarse por escrito y contener la información mínima legal.</small></div>
+          <div class="lab-ob"><b>🗂️ Registro</b><small>El empleador registra el contrato en el aplicativo del MTPE dentro de 3 días hábiles.</small></div>
+          <div class="lab-ob"><b>💵 Remuneración</b><small>No inferior a la RMV para jornada completa; proporcional para trabajo por horas.</small></div>
+          <div class="lab-ob"><b>🧾 Boleta de pago</b><small>Emitir y entregar boleta con periodo, ingresos, descuentos, aportes y firmas.</small></div>
+          <div class="lab-ob"><b>🏥 EsSalud</b><small>Afiliación regular y aporte a cargo del empleador.</small></div>
+          <div class="lab-ob"><b>🏦 Pensión</b><small>Afiliación al sistema elegido y retención/pago del aporte que corresponda.</small></div>
+          <div class="lab-ob"><b>🎁 Gratificación</b><small>Julio y diciembre: cada una equivalente a una remuneración mensual, proporcional por meses completos cuando corresponda.</small></div>
+          <div class="lab-ob"><b>➕ Bonificación extraordinaria</b><small>9% de la gratificación con EsSalud; 6.75% si corresponde EPS.</small></div>
+          <div class="lab-ob"><b>🏦 CTS</b><small>Depósito dentro de los primeros 15 días naturales de mayo y noviembre; incluye 1/6 de la gratificación percibida según el periodo.</small></div>
+          <div class="lab-ob"><b>🏖️ Vacaciones</b><small>30 días calendario por año; récord trunco por dozavos y treintavos.</small></div>
+          <div class="lab-ob"><b>⏱️ Jornada</b><small>Máximo 8 horas diarias y 48 semanales; horas extras voluntarias y pagadas con sobretasa.</small></div>
+          <div class="lab-ob"><b>📅 30 de marzo</b><small>Día de las Trabajadoras y Trabajadores del Hogar: feriado no laborable remunerado.</small></div>
+          <div class="lab-ob"><b>🤰 Maternidad</b><small>Protección desde la gestación y durante lactancia; el despido por maternidad es nulo.</small></div>
+          <div class="lab-ob"><b>🎓 Educación</b><small>El empleador debe facilitar el acceso a educación básica o formación técnica/profesional.</small></div>
+          <div class="lab-ob"><b>🏠 Residencia</b><small>Si existe residencia, el alojamiento debe ser adecuado y las condiciones deben respetar la dignidad.</small></div>
+          <div class="lab-ob"><b>📤 Cese</b><small>La liquidación y beneficios pendientes deben atenderse dentro de 48 horas del cese.</small></div>
+        </div>
+        <div class="lab-note">La Ley N.º 27986 que enviaste es una norma histórica. Para el módulo vigente se toma como base la Ley N.º 31047 y su Reglamento, D.S. N.º 009-2021-TR. La Ley 27986 queda solo como referencia histórica.</div>
+      </div>
+    </section>
+
+    <section class="lab-panel" id="lab-boleta">
+      <div class="lab-card lab-noprint">
+        <h2>Boleta de pago</h2><p class="lab-hint">Generador basado en el formato referencial que proporcionaste.</p>
+        <div class="lab-fields">
+          <label class="wide">Empleador<input id="bol-employer"></label><label>Documento empleador<input id="bol-employer-id"></label>
+          <label class="wide">Domicilio del servicio<input id="bol-address"></label>
+          <label>Trabajador<input id="bol-worker"></label><label>Documento trabajador<input id="bol-worker-id"></label>
+          <label>Fecha de ingreso<input id="bol-start" type="date"></label><label>Pensión<select id="bol-pension"><option>ONP</option><option>AFP</option></select></label>
+          <label>Periodicidad<select id="bol-period"><option>Mensual</option><option>Quincenal</option><option>Semanal</option></select></label>
+          <label>Desde<input id="bol-from" type="date"></label><label>Hasta<input id="bol-to" type="date"></label>
+          <label>Remuneración básica<input id="bol-basic" type="number" value="" step=".01"></label><label>Horas extras<input id="bol-ot" type="number" value="" step=".01"></label>
+          <label>Otros conceptos<input id="bol-other" type="number" value="" step=".01"></label><label>Pensiones / deducciones<input id="bol-deduct" type="number" value="" step=".01"></label>
+          <label>Fecha de pago<input id="bol-paydate" type="date"></label>
+        </div>
+        <div class="lab-actions"><button class="lab-btn" onclick="generateBoleta()">Actualizar boleta</button><button class="lab-btn secondary" onclick="printBoletaOnlyV28()">Imprimir</button></div>
+      </div>
+      <div class="lab-card"><div id="boletaContent" class="lab-contract"></div></div>
+    </section>
+
+    <section class="lab-panel" id="lab-contrato">
+      <div class="lab-card lab-noprint">
+        <h2>Contrato automatizado</h2><p class="lab-hint">Selecciona la modalidad y completa los datos. El PDF/impresión se limita al contrato generado.</p>
+        <div class="lab-fields">
+          <label>Modalidad<select id="con-mode"><option value="sin">Sin residencia</option><option value="res">Con residencia</option><option value="parcial">Tiempo parcial sin residencia</option></select></label>
+          <label>Plazo<select id="con-term"><option value="indef">Indeterminado</option><option value="fijo">Plazo fijo · completar causa</option></select></label>
+          <label class="wide">Trabajador<input id="con-worker"></label><label>DNI / documento<input id="con-worker-id"></label>
+          <label>Domicilio trabajador<input id="con-worker-address"></label><label>Nacionalidad<input id="con-worker-nationality"></label><label>Fecha nacimiento<input id="con-worker-birth" type="date"></label><label>Sexo<select id="con-worker-sex"><option>Femenino</option><option>Masculino</option><option>Otro</option></select></label><label>Estado civil<input id="con-worker-marital"></label><label>Profesión / oficio<input id="con-worker-job"></label>
+          <label class="wide">Antecedentes de servicios previos<input id="con-background"></label>
+          <label class="wide">Empleador<input id="con-employer"></label><label>DNI / documento empleador<input id="con-employer-id"></label>
+          <label>Domicilio del servicio<input id="con-address"></label><label>Nacionalidad empleador<input id="con-employer-nationality"></label><label>Fecha nacimiento empleador<input id="con-employer-birth" type="date"></label><label>Sexo empleador<select id="con-employer-sex"><option>Femenino</option><option>Masculino</option><option>Otro</option></select></label><label>Estado civil empleador<input id="con-employer-marital"></label><label>Profesión / oficio empleador<input id="con-employer-job"></label>
+          <label>Fecha de firma<input id="con-sign" type="date"></label><label>Inicio de relación<input id="con-start" type="date"></label><label>Fin (si plazo fijo)<input id="con-end" type="date"></label>
+          <label>Remuneración<input id="con-salary" type="number" value="" step=".01"></label><label>Pago<select id="con-pay"><option>Mensual</option><option>Quincenal</option><option>Semanal</option></select></label><label>Medio de pago<select id="con-method"><option>Transferencia bancaria</option><option>Efectivo</option></select></label><label>Banco<input id="con-bank"></label><label>Cuenta / CCI<input id="con-account"></label>
+          <label>Horas diarias<input id="con-hours" type="number" value="" step=".01"></label><label>Horas semanales<input id="con-weekhours" type="number" value="" step=".01"></label><label>Horario ingreso<input id="con-in"></label><label>Horario término<input id="con-out"></label><label>Descanso semanal<input id="con-rest" value=""></label>
+          <label class="wide">Causa objetiva, si es plazo fijo<input id="con-cause"></label>
+          <label class="wide">Funciones adicionales / otros<input id="con-other"></label>
+          <label class="wide">Facilidades educativas acordadas<input id="con-education"></label>
+        </div>
+        <div class="lab-checks">
+          <label class="lab-check"><input type="checkbox" id="task-clean" checked> Limpieza / mantenimiento</label><label class="lab-check"><input type="checkbox" id="task-cook"> Cocina</label><label class="lab-check"><input type="checkbox" id="task-laundry"> Lavado / planchado</label><label class="lab-check"><input type="checkbox" id="task-care"> Asistencia / cuidado</label><label class="lab-check"><input type="checkbox" id="task-other"> Otros</label>
+        </div>
+        <div class="lab-actions"><button class="lab-btn gold" onclick="generateContrato()">Generar contrato</button><button class="lab-btn secondary" onclick="printContractOnlyV28()">Imprimir</button></div>
+      </div>
+      <div id="contractPreview" class="lab-card"><div id="contractContent" class="lab-contract"></div></div>
+    </section>
+
+    <section class="lab-panel" id="lab-liquidacion">
+      <div class="lab-card">
+        <h2>Liquidación de beneficios sociales</h2><p class="lab-hint">La indemnización se considera únicamente cuando corresponde a un despido arbitrario.</p>
+        <div class="lab-fields">
+          <label>Motivo<select id="liq-reason"><option value="renuncia">Renuncia voluntaria</option><option value="despido">Despido arbitrario</option><option value="causa">Despido con causa justa</option><option value="mutuo">Mutuo acuerdo</option><option value="plazo">Término de contrato</option></select></label>
+          <label>Remuneración al cese<input id="liq-salary" type="number" value="" step=".01"></label><label class="lab-check lab-family-compact"><input id="liq-family" type="checkbox"> <span>Asignación familiar</span><small>10% de la RMV vigente</small></label><label>RMV vigente<input id="liq-rmv" type="number" value="1230" step=".01" readonly><div class="alv-rmv-note">RMV vigente: S/ 1,230.00 · <a href="https://emprender.sunat.gob.pe/principales-impuestos/planilla/obligaciones-con-mis-trabajadores" target="_blank" rel="noopener">fuente SUNAT ↗</a></div></label>
+          <label>Fecha ingreso<input id="liq-start" type="date" value=""></label><label>Fecha cese<input id="liq-end" type="date" value=""></label><label>Horas diarias promedio<input id="liq-hours" type="number" value="" step=".01"></label>
+          <label>Última gratificación percibida<input id="liq-lastgrati" type="number" value="" step=".01"></label><label>CTS ya depositada/pagada<input id="liq-cts-paid" type="number" value="" step=".01"></label>
+          <label>Vacaciones gozadas del último periodo (días)<input id="liq-vac-used" type="number" value="" step=".01"></label><label>Días de sueldo pendientes<input id="liq-days-pay" type="number" value="" step=".01"></label>
+          <label>¿La CTS ya fue cancelada hasta el último depósito?<select id="liq-cts-status"><option value="no">No</option><option value="yes">Sí</option></select></label>
+        </div>
+        <div class="lab-checks"><label class="lab-check"><input type="checkbox" id="liq-indemnity"> Incluir indemnización por despido arbitrario</label></div>
+        <div class="lab-info" id="liq-indemnity-status">La indemnización está desactivada. Selecciona “Despido arbitrario” y marca la casilla para incorporarla al total.</div>
+        <div class="lab-actions"><button class="lab-btn" onclick="calculateLiquidacion()">Calcular liquidación</button><button class="lab-btn secondary" onclick="printLiquidacionOnlyV28()">Imprimir / PDF</button></div>
+      </div>
+      <div class="lab-card">
+        <div class="lab-result-grid">
+          <div class="lab-metric"><span>Sueldo pendiente</span><strong id="liq-pay">S/ 0.00</strong></div><div class="lab-metric"><span>Gratificación trunca + bonificación</span><strong id="liq-grati">S/ 0.00</strong></div><div class="lab-metric"><span>CTS trunca</span><strong id="liq-cts-out">S/ 0.00</strong></div><div class="lab-metric"><span>Vacaciones truncas</span><strong id="liq-vac">S/ 0.00</strong></div>
+        </div>
+        <div class="lab-result-grid"><div class="lab-metric"><span>Indemnización</span><strong id="liq-indemnity-out">S/ 0.00</strong></div><div class="lab-metric"><span>Total liquidación</span><strong id="liq-total">S/ 0.00</strong></div></div>
+        <div class="lab-black"><h3>Caja Negra · liquidación</h3><table><tbody>
+          <tr><td>Sueldo pendiente</td><td id="liq-b-pay">S/ 0.00</td></tr><tr><td>Gratificación trunca</td><td id="liq-b-grati">S/ 0.00</td></tr><tr><td>Bonificación extraordinaria</td><td id="liq-b-bonus">S/ 0.00</td></tr><tr><td>CTS trunca</td><td id="liq-b-cts">S/ 0.00</td></tr><tr><td>Vacaciones truncas</td><td id="liq-b-vac">S/ 0.00</td></tr><tr><td>Indemnización</td><td id="liq-b-ind">S/ 0.00</td></tr>
+        </tbody></table></div>
+        <div class="lab-note">Renuncia voluntaria: no genera indemnización por despido arbitrario. Despido arbitrario: puede generar indemnización, sujeta a la configuración del supuesto legal. La herramienta separa beneficios sociales de la indemnización para que el resultado sea transparente.</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+
+
+<div id="detraccionesMasivasView">
+  <div class="det-toolbar">
+    <button class="det-back" type="button" onclick="showPortal()">← Volver al portal ALVAPEN</button>
+    <strong>ALVAPEN · Detracciones · Pago Masivo SUNAT</strong>
+  </div>
+  <header class="det-hero">
+    <div class="det-hero-inner">
+      <p class="det-kicker">Herramienta tributaria</p>
+      <h1>Generador TXT de Detracciones Masivas</h1>
+      <p>Registra las operaciones una por una, valida la estructura y genera un único archivo TXT de 68 caracteres para la cabecera y 107 para cada detalle, conforme al instructivo de Pago Masivo por Internet.</p>
+    </div>
+  </header>
+  <main class="det-wrap">
+    <div class="det-alert"><strong>Importante:</strong> esta herramienta genera el archivo plano; el pago y las validaciones finales de cuenta, RUC y demás condiciones las realiza SUNAT al cargarlo. Puedes registrar operaciones manualmente o usar la carga masiva.</div>
+    <div class="det-grid">
+      <section class="det-card">
+        <div class="det-card-head">
+          <h2>1. Datos del lote</h2>
+          <p>Identifica al contribuyente que realiza el depósito y el lote. Si el rol es <strong>Proveedor</strong>, la cuenta de detracciones del depositante se registra una sola vez y se reutiliza en todas las operaciones.</p>
+        </div>
+        <div class="det-card-body">
+          <div class="det-role">
+            <label><input type="radio" name="det-role" value="adquiriente" checked onchange="detSyncRole()"> <span><strong>Adquiriente</strong><small>Depósito a múltiples proveedores</small></span></label>
+            <label><input type="radio" name="det-role" value="proveedor" onchange="detSyncRole()"> <span><strong>Proveedor</strong><small>Depósito a cuenta propia con múltiples adquirientes</small></span></label>
+          </div>
+          <div class="det-fields">
+            <label>RUC del depositante<input id="det-payer-ruc" inputmode="numeric" maxlength="11" placeholder="11 dígitos"></label>
+            <label>Razón social del depositante<input id="det-payer-name" maxlength="35" placeholder="Máximo 35 caracteres"></label>
+            <label>N.º de lote<input id="det-lot" inputmode="numeric" maxlength="6" placeholder="AANNNN"></label>
+            <label>Secuencia del lote <span class="det-hint">Se propone automáticamente</span><input id="det-seq" inputmode="numeric" maxlength="4" placeholder="0001"></label>
+            <label id="det-payer-account-label" style="display:none">Cuenta de detracciones del proveedor <span class="det-hint">Se registra una sola vez y se aplica a todas las operaciones del lote</span><input id="det-payer-account" inputmode="numeric" maxlength="11" placeholder="11 dígitos"></label>
+          </div>
+          <div class="det-actions">
+            <button class="det-btn secondary" type="button" onclick="detSuggestLot()">Proponer lote</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="det-card">
+        <div class="det-card-head">
+          <h2>Resumen del lote</h2>
+          <p>Se actualiza conforme agregas operaciones.</p>
+        </div>
+        <div class="det-card-body">
+          <div class="det-summary">
+            <div class="det-stat"><span>Operaciones</span><strong id="det-count">0</strong></div>
+            <div class="det-stat"><span>Total depósito</span><strong id="det-total">S/ 0.00</strong></div>
+            <div class="det-stat"><span>Estado</span><strong id="det-ready">Pendiente</strong></div>
+          </div>
+          <p class="det-note">El archivo se generará como <strong id="det-filename">DXXXXXXXXXXXAANNNN.TXT</strong>. El RUC y lote del nombre deben coincidir con la cabecera.</p>
+        </div>
+      </aside>
+
+      <section class="det-card">
+        <div class="det-card-head">
+          <h2>2. Registrar operación</h2>
+          <p>Los campos cambian según el rol seleccionado. En <strong>Adquiriente</strong>, la cuenta de detracciones del proveedor se solicita en cada operación. En <strong>Proveedor</strong>, la cuenta del proveedor se registra una sola vez en los datos del lote y se reutiliza automáticamente en todas las operaciones. El <strong>Nombre / Razón Social del adquiriente</strong> solo se solicita para código <strong>040</strong> y documento distinto de RUC; en los demás casos debe permanecer en blanco.</p>
+        </div>
+        <div class="det-card-body">
+          <div class="det-fields">
+            <label id="det-counterparty-label">RUC del proveedor<input id="det-counterparty-doc" inputmode="numeric" maxlength="11" placeholder="RUC del proveedor"></label>
+            <label id="det-counterparty-name-label" style="display:none">Nombre / Razón Social del adquiriente<input id="det-counterparty-name" maxlength="35" placeholder="Solo para código 040 y documento distinto de RUC"></label>
+            <label id="det-doc-type-label" style="display:none">Tipo de documento del adquiriente
+              <select id="det-doc-type"><option value="6">06 - RUC</option><option value="1">01 - DNI</option></select>
+            </label>
+            <label id="det-account-label">Cuenta de detracciones del proveedor<input id="det-account" inputmode="numeric" maxlength="11" placeholder="11 dígitos"></label>
+            <label>Tipo de operación
+              <select id="det-operation"></select>
+            </label>
+            <label>Tipo de bien o servicio
+              <select id="det-service"></select>
+            </label>
+            <label>Monto del depósito (S/)<input id="det-amount" type="number" min="0.01" step="0.01" placeholder="0.00"></label>
+            <label>Periodo tributario <span class="det-hint">AAAAMM</span><input id="det-period" inputmode="numeric" maxlength="6" placeholder="202610"></label>
+            <label>Tipo de comprobante<select id="det-comp-type"></select></label>
+            <label>Serie del comprobante<input id="det-series" maxlength="4" placeholder="F001"></label>
+            <label>Número de comprobante<input id="det-number" inputmode="numeric" maxlength="8" placeholder="12345678"></label>
+          </div>
+          <div class="det-actions">
+            <button class="det-btn primary" type="button" onclick="detAddOperation()">＋ Agregar operación</button>
+            <button class="det-btn secondary" type="button" onclick="detClearOperation()">Limpiar</button>
+          </div>
+          <div id="det-form-message" class="det-validation" style="display:none"></div>
+        </div>
+      </section>
+
+      
+      <section class="det-card det-paste-card">
+        <div class="det-card-head">
+          <h2>3. Carga masiva desde Excel</h2>
+          <p>Copia un rango de Excel y pégalo aquí. Se importarán todas las filas en una sola operación, según el rol seleccionado. Usa columnas en el orden indicado; puedes incluir encabezados.</p>
+        </div>
+        <div class="det-card-body">
+          <div class="det-paste-guide" id="det-paste-guide">
+            <strong>Adquiriente · 9 columnas</strong>
+            <code>RUC proveedor | Cuenta detracciones | Tipo operación | Código bien/servicio | Monto depósito | Periodo AAAAMM | Tipo comprobante | Serie | Número</code>
+            <strong>Proveedor · 10 columnas</strong>
+            <code>Tipo documento adquiriente | N.º documento | Nombre/Razón social (solo código 040 y no RUC) | Tipo operación | Código bien/servicio | Monto depósito | Periodo AAAAMM | Tipo comprobante | Serie | Número</code>
+          </div>
+          <label class="det-paste-label" for="det-paste-input">Pega aquí las filas copiadas de Excel</label>
+          <textarea id="det-paste-input" class="det-paste-input" rows="7" spellcheck="false" placeholder="Pega aquí las columnas de Excel (separadas por tabulaciones)..."></textarea>
+          <div class="det-paste-actions">
+            <button class="det-btn primary" type="button" onclick="detImportPasted()">⇩ Importar todas las filas</button>
+            <button class="det-btn secondary" type="button" onclick="document.getElementById('det-paste-input').value='';document.getElementById('det-paste-message').style.display='none'">Limpiar pegado</button>
+          </div>
+          <div id="det-paste-message" class="det-validation" style="display:none"></div>
+          <p class="det-note">La importación no genera el TXT todavía: primero carga y valida las operaciones. Luego usa “Generar TXT para Pago Masivo SUNAT”. No se aceptarán filas incompletas o con errores para evitar archivos parciales.</p>
+        </div>
+      </section>
+<section class="det-card det-operations-card">
+        <div class="det-card-head">
+          <h2>4. Operaciones del lote</h2>
+          <p>Revisa, edita o elimina antes de generar el archivo.</p>
+        </div>
+        <div id="det-operations-body" class="det-operations-list">
+          <div class="det-empty">Aún no has agregado operaciones.</div>
+        </div>
+        <div class="det-card-body">
+          <div id="det-validation" class="det-validation" style="display:none"></div>
+          <div class="det-actions">
+            <button class="det-btn secondary" type="button" onclick="detValidateAllRuc()">✓ Validar RUC de operaciones</button>
+            <button class="det-btn secondary" type="button" onclick="detValidateAll()">✓ Validar estructura</button>
+            <button class="det-btn primary" type="button" onclick="detGenerateTxt()">⬇ Generar TXT para Pago Masivo SUNAT</button>
+            <button class="det-btn danger" type="button" onclick="detClearAll()">Vaciar lote</button>
+          </div>
+          <div class="det-preview">
+            <p class="det-note"><span class="det-badge">Vista previa técnica</span> La cabecera debe medir 68 caracteres y cada detalle 107. El archivo no usa separadores como comas o punto decimal.</p>
+            <textarea id="det-preview-text" readonly placeholder="Aquí aparecerá una vista previa del TXT generado..."></textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div id="trabajoView" class="trabajo-view" style="display:none">
+  <div class="trabajo-top">
+    <button class="trabajo-back" type="button" onclick="showPortal()">← Volver al portal ALVAPEN</button>
+    <div class="trabajo-kicker">ALVAPEN · CENTRO DE TRABAJO</div>
+    <h1>Trabajo · Rentas + Gestión laboral</h1>
+    <p>Unificamos las herramientas que antes estaban separadas. Elige una subpágina y trabaja sin perder el contexto.</p>
+  </div>
+  <div class="trabajo-shell">
+    <div class="trabajo-nav" role="tablist" aria-label="Herramientas de trabajo">
+      <button type="button" class="trabajo-tab" onclick="showCalculator()"><span class="trabajo-tab-icon">🧮</span><span><strong>Rentas de trabajo</strong><small>4ta + 5ta categoría · proyección anual</small></span><b>→</b></button>
+      <button type="button" class="trabajo-tab" onclick="showLaboral()"><span class="trabajo-tab-icon">💼</span><span><strong>Gestión laboral</strong><small>🏠 Trabajador del hogar</small></span><b>→</b></button>
+      <button type="button" class="trabajo-tab soon" disabled aria-disabled="true"><span class="trabajo-tab-icon">🏢</span><span><strong>Tercera categoría</strong><small>Gestión tributaria empresarial</small></span><b>PRÓXIMAMENTE</b></button>
+      <button type="button" class="trabajo-tab" onclick="document.getElementById('alv-laboral-completo').scrollIntoView({behavior:'smooth',block:'start'})"><span class="trabajo-tab-icon">🏗️</span><span><strong>Construcción civil</strong><small>Jornales, beneficios y calculadora 2026</small></span><b>VER</b></button>
+      <button type="button" class="trabajo-tab soon" disabled aria-disabled="true"><span class="trabajo-tab-icon">⛏️</span><span><strong>Sector minero</strong><small>Herramientas especializadas para el sector</small></span><b>PRÓXIMAMENTE</b></button>
+    </div>
+    <div class="alv-rmv-reference" role="note">
+      <div class="alv-rmv-reference-head"><span>📌</span><div><strong>Parámetros laborales vigentes desde octubre 2026</strong><small>RMV: S/ 1,230.00 · D.S. N.º 015-2026-TR</small></div></div>
+      <div class="alv-rmv-reference-grid">
+        <span><b>Asignación familiar</b>S/ 123.00</span>
+        <span><b>Trabajo nocturno</b>S/ 1,660.50</span>
+        <span><b>Ingreso mínimo minero</b>S/ 1,537.50</span>
+        <span><b>EsSalud mínimo</b>S/ 110.70</span>
+      </div>
+      <p>Los S/ 1,300 corresponden al segundo tramo previsto para el primer semestre de 2027 y no deben aplicarse todavía como RMV vigente.</p>
+    </div>
+    <section id="alv-laboral-completo" class="alv-laboral-completo" aria-labelledby="alv-laboral-title">
+      <div class="alv-lab-head"><div><span class="alv-lab-kicker">GESTIÓN LABORAL · ACTUALIZADA 2026</span><h2 id="alv-laboral-title">RMV, planilla y beneficios por régimen</h2><p>Centro de consulta y cálculo referencial para trabajador(a) del hogar, régimen laboral privado de empresas y construcción civil. La RMV vigente es S/ 1,230 desde el 01/10/2026; S/ 1,300 es un segundo tramo futuro que requiere el decreto correspondiente.</p></div><div class="alv-lab-rmv"><strong>S/ 1,230.00</strong><span>RMV vigente · 01/10/2026</span></div></div>
+      <div class="alv-lab-tabs" role="tablist">
+        <button class="alv-lab-tab active" type="button" data-labtab="hogar">🏠 Trabajador del hogar</button>
+        <button class="alv-lab-tab" type="button" data-labtab="privado">🏢 Empresa · 3ra categoría</button>
+        <button class="alv-lab-tab" type="button" data-labtab="construccion">🏗️ Construcción civil</button>
+        <button class="alv-lab-tab" type="button" data-labtab="parametros">📋 Parámetros 2026</button>
+      </div>
+
+      <div class="alv-lab-panel active" data-labpanel="hogar"><div class="alv-lab-grid">
+        <article class="alv-lab-card"><h3>Derechos y obligaciones</h3><ul>
+          <li>Jornada máxima: 8 horas diarias o 48 semanales.</li><li>Remuneración acordada entre las partes, nunca inferior a la RMV por jornada completa.</li><li>Contrato escrito y registro en el Registro del Trabajo del Hogar.</li><li>30 días de vacaciones remuneradas por año de servicio.</li><li>Dos gratificaciones de una remuneración mensual: julio y diciembre.</li><li>CTS: depósito dentro de los primeros 15 días naturales de mayo y noviembre.</li><li>Descanso semanal mínimo de 24 horas continuas.</li><li>Afiliación obligatoria a EsSalud y sistema previsional (SNP o SPP).</li><li>Sobretiempo voluntario: primeras 2 horas con 25% y las siguientes con 35%.</li>
+        </ul><div class="alv-lab-note"><b>Importante:</b> alimentación y alojamiento adecuados, cuando correspondan por la modalidad, no forman parte de la remuneración.</div></article>
+        <article class="alv-lab-card"><h3>Calculadora mensual</h3><div class="alv-lab-form">
+          <div class="alv-lab-field"><label>Remuneración mensual</label><input id="lh-sueldo" type="number" min="0" step="0.01" value="1230"></div>
+          <div class="alv-lab-field"><label>Horas extra 25%</label><input id="lh-h25" type="number" min="0" step="0.01" value="0"></div>
+          <div class="alv-lab-field"><label>Horas extra 35%</label><input id="lh-h35" type="number" min="0" step="0.01" value="0"></div>
+          <label class="alv-lab-check"><input id="lh-af" type="checkbox"> Asignación familiar</label>
+        </div><div class="alv-lab-actions"><button class="alv-lab-btn" type="button" onclick="alvLabHogar()">Calcular</button></div><div id="lh-result" class="alv-lab-result"></div></article>
+        <article class="alv-lab-card"><h3>Documentos y control</h3><ul><li>Contrato de trabajo del hogar por escrito.</li><li>Registro del vínculo laboral en el aplicativo correspondiente.</li><li>Boleta de pago con remuneración, aportes y descuentos.</li><li>Constancia de pago de beneficios y CTS.</li><li>Control de jornada, descansos, feriados y sobretiempo.</li></ul><div class="alv-lab-note">La calculadora es referencial. La situación concreta depende de jornada, modalidad, fecha de ingreso, cese y sistema previsional.</div></article>
+      </div></div>
+
+      <div class="alv-lab-panel" data-labpanel="privado"><div class="alv-lab-grid">
+        <article class="alv-lab-card"><h3>Régimen laboral privado</h3><ul><li>RMV vigente: S/ 1,230 para trabajadores comprendidos por la RMV.</li><li>Asignación familiar: 10% de la RMV = S/ 123 cuando corresponde.</li><li>Jornada nocturna: mínimo S/ 1,660.50 cuando resulta aplicable.</li><li>EsSalud: 9% de la remuneración asegurable, respetando la base mínima legal cuando corresponda.</li><li>ONP: 13% para afiliados al SNP; AFP depende de administradora, comisión y seguro.</li><li>CTS, gratificaciones y vacaciones dependen del régimen laboral y remuneración computable.</li></ul><div class="alv-lab-impact"><strong>⚠️ Tercera categoría no es un régimen laboral.</strong><p>Es una categoría de renta empresarial. La planilla debe determinarse por el régimen laboral que corresponda al trabajador: general, MYPE/REMYPE u otro régimen especial.</p></div></article>
+        <article class="alv-lab-card"><h3>Estimador de costo laboral</h3><div class="alv-lab-form">
+          <div class="alv-lab-field"><label>Sueldo básico mensual</label><input id="lp-sueldo" type="number" min="0" step="0.01" value="1230"></div>
+          <div class="alv-lab-field"><label>Horas extra 25%</label><input id="lp-h25" type="number" min="0" step="0.01" value="0"></div>
+          <div class="alv-lab-field"><label>Horas extra 35%</label><input id="lp-h35" type="number" min="0" step="0.01" value="0"></div>
+          <label class="alv-lab-check"><input id="lp-af" type="checkbox"> Asignación familiar</label><label class="alv-lab-check"><input id="lp-noct" type="checkbox"> Jornada nocturna</label>
+        </div><div class="alv-lab-actions"><button class="alv-lab-btn" type="button" onclick="alvLabPrivado()">Calcular</button></div><div id="lp-result" class="alv-lab-result"></div></article>
+        <article class="alv-lab-card"><h3>Reglas de revisión</h3><ul><li>Si el trabajador ya percibe S/ 1,500, S/ 2,000 u otro importe superior, la RMV no genera automáticamente un aumento de S/ 100.</li><li>La asignación familiar sí se actualiza cuando corresponde porque está vinculada a la RMV.</li><li>La jornada nocturna tiene un mínimo legal específico; no significa sumar S/ 430.50 a todo sueldo.</li><li>CTS y gratificaciones se calculan con sus propias reglas y remuneración computable.</li><li>Para MYPE inscrita en REMYPE deben aplicarse las reglas del régimen correspondiente.</li></ul></article>
+      </div></div>
+
+      <div class="alv-lab-panel" data-labpanel="construccion"><div class="alv-lab-grid">
+        <article class="alv-lab-card"><h3>Jornales convencionales 2026</h3><table class="alv-lab-table"><thead><tr><th>Categoría</th><th>Jornal</th><th>BUC</th><th>BUC S/.</th></tr></thead><tbody><tr><td>Operario</td><td>S/ 89.30</td><td>32%</td><td>S/ 28.58</td></tr><tr><td>Oficial</td><td>S/ 69.75</td><td>30%</td><td>S/ 20.93</td></tr><tr><td>Peón</td><td>S/ 62.80</td><td>30%</td><td>S/ 18.84</td></tr></tbody></table><ul><li>Movilidad: S/ 8.60 por día trabajado.</li><li>Vigencia: 01/01/2026 al 31/12/2026.</li><li>La convención colectiva aplica a los supuestos comprendidos por el régimen de construcción civil.</li></ul><div class="alv-lab-note"><b>No reemplazar por RMV:</b> construcción civil tiene una estructura remunerativa convencional propia.</div></article>
+        <article class="alv-lab-card"><h3>Calculadora semanal referencial</h3><div class="alv-lab-form">
+          <div class="alv-lab-field"><label>Categoría</label><select id="lc-cat"><option value="operario">Operario</option><option value="oficial">Oficial</option><option value="peon">Peón</option></select></div>
+          <div class="alv-lab-field"><label>Días trabajados</label><input id="lc-dias" type="number" min="0" max="6" step="1" value="6"></div>
+          <div class="alv-lab-field"><label>¿Genera dominical?</label><select id="lc-dom"><option value="si">Sí</option><option value="no">No</option></select></div>
+        </div><div class="alv-lab-actions"><button class="alv-lab-btn" type="button" onclick="alvLabConstruccion()">Calcular</button></div><div id="lc-result" class="alv-lab-result"></div></article>
+        <article class="alv-lab-card"><h3>Beneficios y descuentos</h3><ul><li>La tabla CAPECO–FTCCP contempla jornal, dominical, movilidad y BUC, entre otros conceptos.</li><li>La CTS en construcción civil tiene reglas especiales vinculadas a los jornales.</li><li>Las gratificaciones del régimen tienen reglas y montos convencionales propios.</li><li>El SNP y CONAFOVICER aparecen como descuentos en la tabla oficial cuando corresponden.</li><li>Las horas extras tienen valores diferenciados según categoría y porcentaje aplicable.</li></ul><div class="alv-lab-note">Para una liquidación de cese completa deben ingresarse fechas, días efectivamente trabajados y los conceptos que correspondan al periodo.</div></article>
+      </div></div>
+
+      <div class="alv-lab-panel" data-labpanel="parametros"><div class="alv-lab-grid">
+        <article class="alv-lab-card"><h3>Conceptos vinculados a la RMV</h3><table class="alv-lab-table"><thead><tr><th>Concepto</th><th>Desde 01/10/2026</th></tr></thead><tbody><tr><td>RMV</td><td>S/ 1,230.00</td></tr><tr><td>Asignación familiar</td><td>S/ 123.00</td></tr><tr><td>Trabajo nocturno mínimo</td><td>S/ 1,660.50</td></tr><tr><td>Mínimo minero</td><td>S/ 1,537.50</td></tr><tr><td>Subvención mínima formativa</td><td>S/ 1,230.00</td></tr><tr><td>Prestaciones alimentarias: tope</td><td>S/ 2,460.00</td></tr><tr><td>BETA agrario</td><td>S/ 369.00</td></tr><tr><td>EsSalud: 9% RMV</td><td>S/ 110.70</td></tr></tbody></table></article>
+        <article class="alv-lab-card"><h3>Antes vs. ahora</h3><table class="alv-lab-table"><thead><tr><th>Concepto</th><th>Antes</th><th>Ahora</th></tr></thead><tbody><tr><td>RMV</td><td>S/ 1,130</td><td>S/ 1,230</td></tr><tr><td>Asignación familiar</td><td>S/ 113</td><td>S/ 123</td></tr><tr><td>Nocturno 135%</td><td>S/ 1,525.50</td><td>S/ 1,660.50</td></tr><tr><td>Mínimo minero</td><td>S/ 1,412.50</td><td>S/ 1,537.50</td></tr><tr><td>EsSalud mínimo 9%</td><td>S/ 101.70</td><td>S/ 110.70</td></tr></tbody></table></article>
+        <article class="alv-lab-card"><h3>Vigencia normativa</h3><ul><li><b>D.S. N.º 015-2026-TR:</b> primer tramo de la RMV a S/ 1,230 desde 01/10/2026.</li><li><b>S/ 1,300:</b> segundo tramo previsto para el primer semestre de 2027 mediante nuevo Decreto Supremo; no usarlo todavía como RMV exigible.</li><li><b>Trabajador del hogar:</b> Ley N.º 31047 y D.S. N.º 009-2021-TR.</li><li><b>Construcción civil:</b> convenio colectivo 2026, formalizado mediante R.M. N.º 197-2025-TR.</li></ul></article>
+      </div></div>
+
+      <div class="alv-lab-sources"><b>Fuentes:</b> <a href="https://www.elperuano.pe/noticia/305879-desde-hoy-rige-la-nueva-rmv-sueldo-minimo-sube-a-s-1230-y-cambia-otros-conceptos-laborales" target="_blank" rel="noopener">El Peruano · RMV 2026</a> · <a href="https://personas.sunat.gob.pe/trabajador-dependiente/trabajador-hogar" target="_blank" rel="noopener">SUNAT · Trabajador(a) del hogar</a> · <a href="https://www.capeco.org/descargas/CC2026/CAPECO_FTCCP_Remuneraciones%202026_%20FV.pdf" target="_blank" rel="noopener">CAPECO–FTCCP · Remuneraciones 2026</a>. Valores calculados en el navegador y de carácter referencial.</div>
+    </section>
+
+    <div class="trabajo-info-grid">
+      <div class="trabajo-info"><span>01</span><div><strong>Rentas de trabajo</strong><p>Integra empleadores, rentas de cuarta, retenciones y deducciones en una sola proyección anual.</p></div></div>
+      <div class="trabajo-info"><span>02</span><div><strong>Gestión laboral</strong><p>Calcula beneficios del trabajador del hogar, genera boleta y consulta la mini planilla.</p></div></div>
+      <div class="trabajo-info"><span>03</span><div><strong>Integración</strong><p>Desde Gestión laboral puedes llevar la remuneración del trabajador del hogar a Rentas 4ta + 5ta.</p></div></div>
+    </div>
+  </div>
+</div>
+
+<div id="calculatorView" class="calculator-view">
+  <div class="calculator-toolbar">
+    <button class="back-portal" onclick="showTrabajoHub()">← Volver a Trabajo · Rentas + Gestión laboral</button>
+    <strong>ALVAPEN · Rentas de trabajo · 4ta + 5ta categoría</strong>
+  </div>
+  
+<header class="hero"><div class="hero-inner">
+<p class="eyebrow">ALVAPEN · Estudio Contable · Tributario · Laboral</p>
+<h1>Calculadora Integral de Renta de Trabajo</h1>
+<p>Herramienta profesional para la proyección anual de rentas de cuarta y quinta categoría, incluyendo trabajadores con uno o más empleadores.</p>
+<p class="author-line">Desarrollado por <strong>Alfredo Vasquez Penadillo</strong> · Contador Público Colegiado N.º 69874</p>
+<div class="hero-bottom"><div class="hero-tags"><span>Proyección anual · 2026</span><span>UIT 2026: S/ 5,500</span><span>4ta + 5ta categoría</span></div><nav class="quick-links" aria-label="Navegación de la calculadora"><a href="#ingresos">Ingresos</a><a href="#resultados">Resultados</a><a href="#base-legal">Base legal</a></nav></div>
+</div></header>
+<main>
+<div class="notice">Ingresa o modifica cualquier importe: todos los resultados se actualizan automáticamente. Las gratificaciones se calculan según el régimen elegido y la bonificación extraordinaria según EsSalud (9%) o EPS (6.75%). Montos expresados en soles (S/).</div>
+<div class="section-title" id="ingresos"><h2>Datos por empleador</h2><p class="hint">La remuneración mensual se proyecta desde el mes de inicio hasta diciembre.</p></div>
+<section class="employers" id="employers"><article class="card employer-card" data-id="adm">
+<div class="employer-head"><h3 class="employer-name" id="adm-name-title">Empleador 1</h3><span class="leader-badge">Mayor remuneración</span></div>
+<div class="fields">
+<label class="wide">Nombre del empleador (opcional)<input id="adm-name" type="text" maxlength="60" placeholder="Ej. Empresa A"></label>
+<label class="wide">Remuneración mensual (sin asignación familiar)<div class="currency-wrap"><span>S/</span><input id="adm-salary" type="number" min="0" step="0.01" value=""></div></label>
+<label>Régimen laboral<select id="adm-regime"><option value="general">Régimen general</option><option value="small" selected>Pequeña empresa MYPE</option><option value="micro">Microempresa MYPE</option></select></label>
+<label>Mes de inicio<select id="adm-start"></select></label>
+<label>Retenciones acumuladas<div class="currency-wrap"><span>S/</span><input id="adm-withheld" type="number" min="0" step="0.01" value=""></div></label>
+<label>Seguro para bonificación<select id="adm-health"><option value="essalud" selected>EsSalud · 9%</option><option value="eps">EPS · 6.75%</option></select></label>
+<label class="family-choice"><input id="adm-family" type="checkbox"><span>Recibe asignación familiar</span><small id="adm-family-amount">—</small></label>
+<label class="monthly-choice"><input id="adm-monthly-mode" type="checkbox"><span>Usar sueldos brutos mes a mes</span></label>
+<div class="monthly-panel" id="adm-monthly-panel"></div><p class="regime-note" id="adm-regime-note"></p>
+<div class="auto-pay"><strong>Pago por gratificación de julio</strong><span id="adm-july-total">—</span><small id="adm-july-detail">—</small></div>
+<div class="auto-pay"><strong>Pago por gratificación de diciembre</strong><span id="adm-dec-total">—</span><small id="adm-dec-detail">—</small></div>
+</div></article>
+<article class="card employer-card" data-id="asia">
+<div class="employer-head"><h3 class="employer-name" id="asia-name-title">Empleador 2</h3><span class="leader-badge">Mayor remuneración</span></div>
+<div class="fields">
+<label class="wide">Nombre del empleador (opcional)<input id="asia-name" type="text" maxlength="60" placeholder="Ej. Empresa B"></label>
+<label class="wide">Remuneración mensual (sin asignación familiar)<div class="currency-wrap"><span>S/</span><input id="asia-salary" type="number" min="0" step="0.01" value=""></div></label>
+<label>Régimen laboral<select id="asia-regime"><option value="general">Régimen general</option><option value="small" selected>Pequeña empresa MYPE</option><option value="micro">Microempresa MYPE</option></select></label>
+<label>Mes de inicio<select id="asia-start"></select></label>
+<label>Retenciones acumuladas<div class="currency-wrap"><span>S/</span><input id="asia-withheld" type="number" min="0" step="0.01" value=""></div></label>
+<label>Seguro para bonificación<select id="asia-health"><option value="essalud" selected>EsSalud · 9%</option><option value="eps">EPS · 6.75%</option></select></label>
+<label class="family-choice"><input id="asia-family" type="checkbox"><span>Recibe asignación familiar</span><small id="asia-family-amount">—</small></label>
+<label class="monthly-choice"><input id="asia-monthly-mode" type="checkbox"><span>Usar sueldos brutos mes a mes</span></label>
+<div class="monthly-panel" id="asia-monthly-panel"></div><p class="regime-note" id="asia-regime-note"></p>
+<div class="auto-pay"><strong>Pago por gratificación de julio</strong><span id="asia-july-total">—</span><small id="asia-july-detail">—</small></div>
+<div class="auto-pay"><strong>Pago por gratificación de diciembre</strong><span id="asia-dec-total">—</span><small id="asia-dec-detail">—</small></div>
+</div></article>
+<article class="card employer-card" data-id="pan">
+<div class="employer-head"><h3 class="employer-name" id="pan-name-title">Empleador 3</h3><span class="leader-badge">Mayor remuneración</span></div>
+<div class="fields">
+<label class="wide">Nombre del empleador (opcional)<input id="pan-name" type="text" maxlength="60" placeholder="Ej. Empresa C"></label>
+<label class="wide">Remuneración mensual (sin asignación familiar)<div class="currency-wrap"><span>S/</span><input id="pan-salary" type="number" min="0" step="0.01" value=""></div></label>
+<label>Régimen laboral<select id="pan-regime"><option value="general">Régimen general</option><option value="small" selected>Pequeña empresa MYPE</option><option value="micro">Microempresa MYPE</option></select></label>
+<label>Mes de inicio<select id="pan-start"></select></label>
+<label>Retenciones acumuladas<div class="currency-wrap"><span>S/</span><input id="pan-withheld" type="number" min="0" step="0.01" value=""></div></label>
+<label>Seguro para bonificación<select id="pan-health"><option value="essalud" selected>EsSalud · 9%</option><option value="eps">EPS · 6.75%</option></select></label>
+<label class="family-choice"><input id="pan-family" type="checkbox"><span>Recibe asignación familiar</span><small id="pan-family-amount">—</small></label>
+<label class="monthly-choice"><input id="pan-monthly-mode" type="checkbox"><span>Usar sueldos brutos mes a mes</span></label>
+<div class="monthly-panel" id="pan-monthly-panel"></div><p class="regime-note" id="pan-regime-note"></p>
+<div class="auto-pay"><strong>Pago por gratificación de julio</strong><span id="pan-july-total">—</span><small id="pan-july-detail">—</small></div>
+<div class="auto-pay"><strong>Pago por gratificación de diciembre</strong><span id="pan-dec-total">—</span><small id="pan-dec-detail">—</small></div>
+</div></article></section>
+
+<section class="card fourth-card"><h2>Rentas de cuarta categoría</h2><p>Importes anuales. La deducción del 20% para el ejercicio individual se calcula automáticamente, con tope de 24 UIT.</p>
+<div class="fourth-grid">
+<label>Ingreso bruto por ejercicio individual<div class="currency-wrap"><span>S/</span><input id="fourth-professional" type="number" min="0" step="0.01" value=""></div></label>
+<label>Otras rentas de cuarta categoría<div class="currency-wrap"><span>S/</span><input id="fourth-other" type="number" min="0" step="0.01" value=""></div></label>
+<label>Retenciones de cuarta categoría<div class="currency-wrap"><span>S/</span><input id="fourth-withheld" type="number" min="0" step="0.01" value=""></div></label>
+<div class="auto-pay"><strong>Renta neta de cuarta categoría</strong><span id="fourth-net">—</span><small id="fourth-detail">—</small></div>
+</div>
+<div class="deductions-block"><h3>Gastos deducibles adicionales</h3><p>Ingresa el gasto total efectivamente pagado en el año. La calculadora aplica el porcentaje de cada rubro y respeta el límite conjunto de 3 UIT.</p>
+<div class="deduct-grid">
+<label>Alquileres <span>30%</span><div class="currency-wrap"><span>S/</span><input id="expense-rent" type="number" min="0" step="0.01" value=""></div><small>Deducible: <strong id="expense-rent-deductible">—</strong></small></label>
+<label>Restaurantes, bares y hoteles <span>15%</span><div class="currency-wrap"><span>S/</span><input id="expense-food" type="number" min="0" step="0.01" value=""></div><small>Deducible: <strong id="expense-food-deductible">—</strong></small></label>
+<label>Médicos y odontólogos <span>30%</span><div class="currency-wrap"><span>S/</span><input id="expense-medical" type="number" min="0" step="0.01" value=""></div><small>Deducible: <strong id="expense-medical-deductible">—</strong></small></label>
+<label>Profesiones, oficios, arte o ciencia <span>30%</span><div class="currency-wrap"><span>S/</span><input id="expense-professional" type="number" min="0" step="0.01" value=""></div><small>Deducible: <strong id="expense-professional-deductible">—</strong></small></label>
+<label>EsSalud de trabajador(a) del hogar <span>100%</span><div class="currency-wrap"><span>S/</span><input id="expense-household" type="number" min="0" step="0.01" value=""></div><small>Deducible: <strong id="expense-household-deductible">—</strong></small></label>
+</div><div class="deduction-total"><span>Total deducible antes del tope</span><strong id="additional-before-cap">—</strong></div></div></section>
+
+<section class="summary" id="resultados"><article class="card result-card"><h2>Determinación anual</h2>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"><label>UIT 2026<div class="currency-wrap"><span>S/</span><input id="uit" type="number" min="0" step="1" value="5500"></div></label><label>RMV para asignación<div class="currency-wrap"><span>S/</span><input id="rmv" type="number" min="0" step="1" value="1230"></div></label></div>
+<div class="metric"><span>Renta bruta de quinta categoría</span><strong id="fifth-gross">—</strong></div><div class="metric"><span>Renta neta de cuarta categoría</span><strong id="fourth-summary">—</strong></div><div class="metric"><span>Renta de trabajo (4ta neta + 5ta)</span><strong id="gross">—</strong></div><div class="metric"><span>Deducción fija de 7 UIT</span><strong id="deduction">—</strong></div><div class="metric"><span>Deducción adicional sustentada (máx. 3 UIT)</span><strong id="additional-deduction">—</strong></div><div class="metric highlight"><span>Renta neta imponible</span><strong id="taxable">—</strong></div><div class="metric"><span>Impuesto anual calculado</span><strong id="annual-tax">—</strong></div><div class="metric"><span>Retenciones acumuladas (4ta + 5ta)</span><strong id="withheld">—</strong></div><div class="metric" id="balance-row"><span id="balance-label">Saldo pendiente de retener</span><strong id="balance">—</strong></div>
+</article><article class="card result-card suggestion"><h2>Retención recomendada</h2><p>El empleador con mayor remuneración mensual es:</p><p class="big" id="leader">—</p><p>Retención mensual referencial para completar el año:</p><p class="big" id="monthly-suggestion">—</p><p class="subtle" id="months-note">—</p><p class="subtle">Con rentas de cuarta categoría, el saldo es una proyección global para la declaración anual; la retención efectiva debe ser determinada por el empleador conforme a la normativa vigente.</p></article></section>
+
+<section class="black-box" aria-label="Caja negra de tramos del impuesto"><div class="black-head"><h2>CAJA NEGRA · Aplicación de la escala progresiva</h2><p>Distribución exacta de la renta neta imponible dentro de cada tramo. Los límites se expresan en UIT y en soles.</p></div><div class="brackets" id="brackets"></div><div class="black-foot">La suma de los impuestos de cada tramo equivale al impuesto anual calculado.</div></section>
+<section class="card legal-card" id="base-legal"><h2>Base legal y criterios aplicados</h2><p>Resumen operativo para esta proyección 2026. La aplicación no reemplaza la determinación del empleador, SUNAT o un asesor tributario.</p><div class="legal-grid">
+<article class="legal-item"><h3>UIT e impuesto 2026</h3><p>UIT 2026: S/ 5,500, fijada por el D.S. N.º 301-2025-EF. La escala acumulativa aplicable es 8%, 14%, 17%, 20% y 30%.</p><a href="https://www.gob.pe/institucion/mef/noticias/1314665-mef-establece-en-s-5500-el-valor-de-la-uit-para-el-ano-2026" target="_blank" rel="noopener noreferrer">Ver publicación MEF</a></article>
+<article class="legal-item"><h3>Cuarta y quinta categoría</h3><p>Arts. 45, 46 y 53 del TUO de la LIR: 20% de cuarta hasta 24 UIT, deducción fija única de 7 UIT y deducción adicional sustentada hasta 3 UIT.</p><a href="https://orientacion.sunat.gob.pe/3068-07-declaracion-y-calculo-anual" target="_blank" rel="noopener noreferrer">Ver cálculo SUNAT</a></article>
+<article class="legal-item"><h3>Gratificaciones y MYPE</h3><p>Ley 27735 y Ley 30334. La pequeña empresa recibe media remuneración por gratificación; la microempresa no tiene este beneficio legal.</p><a href="https://www.gob.pe/institucion/mtpe/noticias/12211-ministerio-de-trabajo-recuerda-a-empleadores-que-pago-de-gratificaciones-vence-el-15-de-julio" target="_blank" rel="noopener noreferrer">Ver criterio MTPE</a></article>
+<article class="legal-item"><h3>Bonificación y familia</h3><p>La bonificación es 9% con EsSalud o 6.75% con EPS. La asignación familiar equivale al 10% de la RMV, si corresponde.</p><a href="https://www.gob.pe/institucion/mtpe/noticias/601761-quienes-tienen-derecho-a-percibir-la-asignacion-familiar" target="_blank" rel="noopener noreferrer">Ver asignación familiar</a></article>
+</div></section>
+
+</main>
+
+
+<footer><strong>ALVAPEN</strong> · Estudio Contable · Tributario · Laboral<br>Herramienta informativa para proyección de renta de cuarta y quinta categoría. UIT 2026: S/ 5,500 (D.S. N.º 301-2025-EF) · RMV vigente desde 01/10/2026: S/ 1,230.00 (D.S. N.º 015-2026-TR). Verifica siempre el cálculo final con tu empleador, SUNAT o asesor tributario.</footer>
+
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<section id="planContableView" class="module-view" style="display:none">
+  <div class="pcv-top">
+    <button class="pcv-home" type="button" onclick="showPortal()">⌂</button>
+    <div><div class="pcv-eyebrow">ALVAPEN · CONTABILIDAD</div>
+    <h1>Plan Contable Actualizado</h1>
+    <p>Centro de consulta, repaso y práctica: empresarial, gubernamental, financiero, NIC y NIIF.</p></div>
+  </div>
+  <div class="pcv-wrap">
+    <div class="pcv-sourcebar"><b>Fuentes oficiales:</b> MEF · CNC · SBS · IFRS Foundation</div>
+    <nav class="pcv-tabs">
+      <button class="pcv-tab active" onclick="pcvTab('empresarial',this)">Empresarial</button>
+      <button class="pcv-tab" onclick="pcvTab('gubernamental',this)">Gubernamental</button>
+      <button class="pcv-tab" onclick="pcvTab('financiero',this)">Financiero</button>
+      <button class="pcv-tab" onclick="pcvTab('niif',this)">NIC · NIIF</button>
+      <button class="pcv-tab" onclick="pcvTab('estudio',this)">Ruta de estudio</button>
+      <button class="pcv-tab" onclick="pcvTab('practica',this)">Práctica</button>
+    </nav>
+
+    <div id="pcv-empresarial" class="pcv-panel active">
+      <div class="pcv-hero"><div><span>SECTOR PRIVADO</span><h2>Plan Contable General Empresarial · PCGE</h2>
+      <p>Catálogo, dinámica de cuentas, asientos y vínculo con las NIIF para la contabilidad empresarial peruana.</p></div>
+      <a href="https://www.mef.gob.pe/contenidos/conta_publ/documentac/PCGE_2019.pdf" target="_blank" rel="noopener">PCGE oficial ↗</a></div>
+      <div class="pcv-grid">
+        <article><b>📘 PCGE Modificado 2019</b><p>Catálogo y dinámica de cuentas.</p><a href="https://www.mef.gob.pe/contenidos/conta_publ/documentac/PCGE_2019.pdf" target="_blank">Consultar PDF</a></article>
+        <article><b>⚖ Resoluciones CNC</b><p>Resoluciones y oficializaciones del Consejo Normativo de Contabilidad.</p><a href="https://www.mef.gob.pe/es/consejo-normativo-de-contabilidad/resoluciones-2/resoluciones-cnc" target="_blank">Ver CNC</a></article>
+        <article><b>🔎 Estructura por elementos</b><p>Activo, pasivo, patrimonio, gastos, ingresos y demás grupos del plan.</p><a href="https://www.mef.gob.pe/contenidos/conta_publ/documentac/PCGE_2019.pdf" target="_blank">Ver catálogo</a></article>
+        <article><b>🧠 Qué dominar</b><p>Naturaleza de cuentas, reconocimiento, medición, ajustes, cierre y estados financieros.</p><a href="#pcv-estudio" onclick="pcvTab('estudio');return false">Ruta de estudio</a></article>
+      </div>
+      <div class="pcv-box"><h3>Checklist de repaso empresarial</h3><div class="pcv-checks">
+        <label><input type="checkbox"> Partida doble y naturaleza de cuentas</label><label><input type="checkbox"> Compras, ventas, caja y bancos</label>
+        <label><input type="checkbox"> Existencias y costo de ventas</label><label><input type="checkbox"> Activo fijo y depreciación</label>
+        <label><input type="checkbox"> Deterioro de activos</label><label><input type="checkbox"> Provisiones y contingencias</label>
+        <label><input type="checkbox"> Impuesto a las ganancias</label><label><input type="checkbox"> Patrimonio, cierre y EEFF</label>
+      </div></div>
+    </div>
+
+    <div id="pcv-gubernamental" class="pcv-panel">
+      <div class="pcv-hero"><div><span>SECTOR PÚBLICO</span><h2>Plan Contable Gubernamental · PCG</h2>
+      <p>Plan, resoluciones y normativa de la Dirección General de Contabilidad Pública del MEF, incluyendo la transición hacia NICSP.</p></div>
+      <a href="https://www.mef.gob.pe/es/?Itemid=100808&id=2502&lang=es-ES&language=es-ES&option=com_content&view=article" target="_blank">PCG oficial ↗</a></div>
+      <div class="pcv-grid">
+        <article><b>🏛 Texto Ordenado PCG</b><p>Referencia oficial publicada por el MEF.</p><a href="https://www.mef.gob.pe/es/?Itemid=100808&id=2502&lang=es-ES&language=es-ES&option=com_content&view=article" target="_blank">Consultar MEF</a></article>
+        <article><b>🧾 Resoluciones Directorales</b><p>Modificaciones, incorporaciones y disposiciones vigentes.</p><a href="https://www.mef.gob.pe/es/direccion-general-de-contabilidad-publica/normatividad-sp-2134/resoluciones-directorales" target="_blank">Ver normativa</a></article>
+        <article><b>📚 Contabilidad pública</b><p>Normas, procedimientos, cierre y documentos técnicos del MEF.</p><a href="https://www.mef.gob.pe/es/contabilidad-publica-sp-6700" target="_blank">Biblioteca MEF</a></article>
+        <article><b>🌐 NICSP</b><p>Marco y documentos de transición a las Normas Internacionales de Contabilidad del Sector Público.</p><a href="https://www.mef.gob.pe/es/direccion-general-de-contabilidad-publica/normatividad-sp-2134/resoluciones-directorales" target="_blank">Revisar normativa</a></article>
+      </div>
+      <div class="pcv-alert"><b>Clave para estudiar:</b> revisar siempre las resoluciones y modificaciones vigentes del MEF.</div>
+    </div>
+
+    <div id="pcv-financiero" class="pcv-panel">
+      <div class="pcv-hero"><div><span>SISTEMA FINANCIERO</span><h2>Manual de Contabilidad SBS</h2>
+      <p>Referencia para las empresas supervisadas por la SBS, con catálogo, dinámica, estados financieros y versiones por vigencia.</p></div>
+      <a href="https://www.sbs.gob.pe/normativa-y-estandares/normativa/normativa-sbs/plan-de-cuentas/planes-de-cuenta-del-sistema-financiero/bancos-financieras-y-otros" target="_blank">Manual SBS ↗</a></div>
+      <div class="pcv-grid">
+        <article><b>📗 Capítulo I</b><p>Disposiciones generales.</p><a href="https://www.sbs.gob.pe/normativa-y-estandares/normativa/normativa-sbs/plan-de-cuentas/planes-de-cuenta-del-sistema-financiero/bancos-financieras-y-otros" target="_blank">Ver versión</a></article>
+        <article><b>📊 Capítulo II</b><p>Estados financieros e información complementaria.</p><a href="https://www.sbs.gob.pe/normativa-y-estandares/normativa/normativa-sbs/plan-de-cuentas/planes-de-cuenta-del-sistema-financiero/bancos-financieras-y-otros" target="_blank">Consultar</a></article>
+        <article><b>🔢 Capítulo III</b><p>Catálogo de cuentas.</p><a href="https://www.sbs.gob.pe/normativa-y-estandares/normativa/normativa-sbs/plan-de-cuentas/planes-de-cuenta-del-sistema-financiero/bancos-financieras-y-otros" target="_blank">Catálogo SBS</a></article>
+        <article><b>🧩 Capítulo IV</b><p>Descripción y dinámica de cuentas.</p><a href="https://www.sbs.gob.pe/normativa-y-estandares/normativa/normativa-sbs/plan-de-cuentas/planes-de-cuenta-del-sistema-financiero/bancos-financieras-y-otros" target="_blank">Dinámica</a></article>
+      </div>
+    </div>
+
+    <div id="pcv-niif" class="pcv-panel">
+      <div class="pcv-hero"><div><span>NORMAS INTERNACIONALES</span><h2>NIC · NIIF · IFRIC · Marco Conceptual</h2>
+      <p>Centro de consulta de estándares internacionales. Complementar siempre con las oficializaciones aplicables en Perú.</p></div>
+      <a href="https://www.ifrs.org/issued-standards/list-of-standards/" target="_blank">IFRS Standards ↗</a></div>
+      <div class="pcv-grid">
+        <article><b>📚 Lista oficial de estándares</b><p>NIC, NIIF e interpretaciones.</p><a href="https://www.ifrs.org/issued-standards/list-of-standards/" target="_blank">Abrir IFRS</a></article>
+        <article><b>🧭 Marco Conceptual</b><p>Objetivo, cualidades, elementos, reconocimiento y medición.</p><a href="https://www.ifrs.org/issued-standards/list-of-standards/" target="_blank">Consultar</a></article>
+        <article><b>📖 NIIF para repasar</b><p>NIIF 1, 2, 3, 5, 7, 9, 10, 11, 12, 13, 15, 16 y 17.</p><a href="https://www.ifrs.org/issued-standards/search-results/" target="_blank">Buscar NIIF</a></article>
+        <article><b>📖 NIC para repasar</b><p>NIC 1, 2, 7, 8, 10, 12, 16, 19, 21, 23, 24, 28, 32, 36, 37, 38, 40 y 41.</p><a href="https://www.ifrs.org/issued-standards/search-results/" target="_blank">Buscar NIC</a></article>
+      </div>
+      <div class="pcv-note"><b>Edición 2026:</b> revisar la publicación oficial de IFRS Foundation para verificar cambios y vigencias.</div>
+    </div>
+
+    <div id="pcv-estudio" class="pcv-panel">
+      <div class="pcv-hero"><div><span>RUTA ALVAPEN</span><h2>Programa de repaso contable</h2><p>De fundamentos a aplicación profesional y actualización normativa.</p></div></div>
+      <div class="pcv-road">
+        <div><b>01 · Fundamentos</b><p>Ecuación contable, partida doble, documentos y ciclo contable.</p></div>
+        <div><b>02 · PCGE</b><p>Elementos, cuentas, subcuentas, dinámica y asientos.</p></div>
+        <div><b>03 · Estados financieros</b><p>Situación financiera, resultados, patrimonio, flujos y notas.</p></div>
+        <div><b>04 · NIC esenciales</b><p>NIC 2, 7, 8, 10, 12, 16, 19, 21, 23, 24, 28, 36, 37 y 38.</p></div>
+        <div><b>05 · NIIF esenciales</b><p>NIIF 9, 10, 11, 12, 13, 15, 16 y 17.</p></div>
+        <div><b>06 · Casos prácticos</b><p>Identificar norma, medir, contabilizar y explicar el efecto en EEFF.</p></div>
+        <div><b>07 · Perú</b><p>Conectar NIIF, PCGE, CNC y criterios tributarios.</p></div>
+        <div><b>08 · Actualización</b><p>Revisar MEF, CNC, SBS, IFRS Foundation, SUNAT y El Peruano.</p></div>
+      </div>
+    </div>
+
+    <div id="pcv-practica" class="pcv-panel">
+      <div class="pcv-hero"><div><span>ENTRENAMIENTO</span><h2>Banco de repaso y casos</h2><p>Ejercicios para practicar aplicación de normas y registro contable.</p></div></div>
+      <div class="pcv-road">
+        <div><b>Asientos</b><p>Compra, venta, cobro, pago, depreciación, provisiones y cierre.</p></div>
+        <div><b>NIC 2</b><p>Costo, VNR y deterioro de existencias.</p></div>
+        <div><b>NIC 16</b><p>Costo, vida útil, depreciación y medición posterior.</p></div>
+        <div><b>NIIF 15</b><p>Cinco etapas y reconocimiento de ingresos.</p></div>
+        <div><b>NIIF 16</b><p>Activo por derecho de uso, pasivo, depreciación e interés.</p></div>
+        <div><b>NIC 36</b><p>Indicios, importe recuperable y deterioro.</p></div>
+        <div><b>Sector público</b><p>Operación, documento fuente, registro e información financiera/presupuestaria.</p></div>
+        <div><b>Sistema financiero</b><p>Consulta y aplicación del catálogo y dinámica SBS.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div id="plameView" class="plame-root" style="display:none"><header><button class="plame-back" type="button" onclick="showPortal()">← Volver al catálogo de ALVAPEN</button><h1>Importador de planillas · PDT PLAME</h1><p>Carga, revisión y validación de la plantilla maestra antes de preparar archivos de importación.</p></header><main>
+<section class="card"><div class="steps"><div class="step"><b>01 · Plantilla</b>Descarga y completa el Excel.</div><div class="step"><b>02 · Carga</b>Selecciona el archivo .xlsx.</div><div class="step"><b>03 · Validación</b>Revisa errores y advertencias.</div><div class="step"><b>04 · TXT</b>Preparación de archivos PLAME.</div></div></section>
+<section class="card"><h2>1. Plantilla maestra ALVAPEN</h2><p class="muted">Descarga el libro con un ejemplo en la primera fila de datos de las hojas principales. Cada encabezado incluye un comentario con instrucciones y formato esperado.</p><button id="templateBtn">Descargar plantilla Excel</button><div class="notice">IMPORTANTE: la primera fila de datos marcada como ejemplo es ficticia y debe eliminarse antes de cargar el Excel. Completa los campos con información del T-Registro y del periodo. Las hojas E12_OTRAS_5TA y E25_SCTR se dejan sin ejemplos porque indicaste que no existen otras rentas ni SCTR. Los códigos PLAME deben verificarse con el catálogo oficial vigente.</div></section>
+<section class="card"><h2>2. Subir plantilla completada</h2><div class="drop"><strong>Selecciona tu archivo Excel</strong><br><span class="muted">El archivo se procesa localmente en tu navegador; no se envía a un servidor.</span><br><input type="file" id="file" accept=".xlsx,.xls"></div><div class="actions"><button id="validateBtn" disabled>Validar plantilla</button></div><div id="status" class="status"></div><div id="results" class="hidden"><h3>Resumen de validación</h3><div class="scroll"><table><thead><tr><th>Hoja</th><th>Registros</th><th>Estado</th><th>Observaciones</th></tr></thead><tbody id="rows"></tbody></table></div><div id="issues"></div></div></section>
+<section class="card"><h2>3. Generación de archivos TXT</h2><p>Después de validar, podrás generar el archivo TXT de jornada laboral (.jor).</p><div class="notice">La exportación .jor utiliza la Estructura 14 del Anexo 3: tipo de documento, número, horas ordinarias, minutos ordinarios, horas de sobretiempo y minutos de sobretiempo, separados por |. El archivo .rem exporta los conceptos ingresados en E18_CONCEPTOS con montos devengados y pagados/descontados. Debes completar todos los conceptos del periodo y verificar sus códigos con la Tabla 22.</div><div class="actions"><button id="generateBtn" disabled>Generar TXT jornada (.jor)</button><button id="generateRemBtn" disabled>Preparar TXT remuneraciones (.rem)</button><div id="remDownload" class="muted" style="margin-top:10px"></div><button class="secondary" onclick="showPortal()">Volver al catálogo de ALVAPEN</button></div></section></main><footer>ALVAPEN · La validación local no sustituye la revisión de la información fuente ni la validación final del aplicativo PDT PLAME.</footer>
+</div></div>
           </section>
         </div>
       </div>
     </section>
-  </main>
+  </div>
   <dialog class="modal" id="clientDialog"><form id="clientForm"><div class="modal-top"><h2>Nuevo cliente</h2><button type="button" class="close" data-close="clientDialog" aria-label="Cerrar">×</button></div><div class="field"><label for="clientName">Razón social</label><input id="clientName" name="legal_name" required maxlength="180"></div><div class="field"><label for="clientRuc">RUC</label><input id="clientRuc" name="ruc" inputmode="numeric" pattern="[0-9]{11}" minlength="11" maxlength="11" required></div><div class="field"><label for="clientRegime">Régimen tributario</label><select id="clientRegime" name="tax_regime"><option value="">Sin especificar</option><option>Nuevo RUS</option><option>Régimen Especial</option><option>Régimen MYPE Tributario</option><option>Régimen General</option></select></div><div class="field"><label for="clientAssignee">Responsable</label><select id="clientAssignee" name="assigned_to"></select></div><div class="field"><label for="clientNotes">Notas internas</label><textarea id="clientNotes" name="notes" maxlength="2000"></textarea></div><div class="modal-actions"><button class="btn" type="button" data-close="clientDialog">Cancelar</button><button class="btn primary" type="submit">Guardar cliente</button></div></form></dialog>
   <dialog class="modal" id="taskDialog"><form id="taskForm"><div class="modal-top"><h2>Nueva tarea</h2><button type="button" class="close" data-close="taskDialog" aria-label="Cerrar">×</button></div><div class="field"><label for="taskTitle">Tarea</label><input id="taskTitle" name="title" required maxlength="180"></div><div class="field"><label for="taskClient">Cliente</label><select id="taskClient" name="client_id"></select></div><div class="field"><label for="taskAssignee">Responsable</label><select id="taskAssignee" name="assigned_to"></select></div><div class="field"><label for="taskDue">Fecha límite</label><input id="taskDue" name="due_date" type="date"></div><div class="field"><label for="taskPriority">Prioridad</label><select id="taskPriority" name="priority"><option value="normal">Normal</option><option value="high">Alta</option><option value="low">Baja</option></select></div><div class="field"><label for="taskDetails">Detalle</label><textarea id="taskDetails" name="details" maxlength="2000"></textarea></div><div class="modal-actions"><button class="btn" type="button" data-close="taskDialog">Cancelar</button><button class="btn primary" type="submit">Guardar tarea</button></div></form></dialog>
   <div class="toast hidden" id="toast" role="status"></div>
   <script src="./assets/alvapen-crm-config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./assets/alvapen-crm.js"></script>
-  <script src="./assets/alvapen-workspace.js?v=1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+   <script src="./assets/alvapen-integrated-tools.js?v=1"></script>
+   <script src="./assets/detracciones-excel.js?v=2"></script>
+   <script src="./assets/alvapen-workspace.js?v=2"></script>
 </body>
 </html>
 
