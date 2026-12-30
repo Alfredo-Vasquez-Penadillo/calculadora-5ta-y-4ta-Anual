@@ -291,16 +291,16 @@
     if (error) loginError.textContent = "No pude iniciar sesión. Revisa el correo, la contraseña y la configuración del proyecto.";
   });
 
-  document.getElementById("magicLinkButton").addEventListener("click", async () => {
+  document.getElementById("sendOtpButton").addEventListener("click", async () => {
     loginError.textContent = "";
     const emailInput = document.getElementById("email");
     const email = emailInput.value.trim();
     if (!email || !emailInput.checkValidity()) {
-      loginError.textContent = "Escribe un correo válido para enviarte el enlace.";
+      loginError.textContent = "Escribe un correo válido para enviarte el código.";
       emailInput.focus();
       return;
     }
-    const button = document.getElementById("magicLinkButton");
+    const button = document.getElementById("sendOtpButton");
     setBusy(button, true, "Enviando…");
     const { error } = await state.db.auth.signInWithOtp({
       email,
@@ -310,8 +310,32 @@
       }
     });
     setBusy(button, false);
-    if (error) return showToast(`No pude enviar el enlace: ${error.message}`);
-    showToast("Te envié un enlace de acceso. Ábrelo en este navegador.");
+    if (error) {
+      const message = error.message || "";
+      loginError.textContent = /rate limit|too many|security purposes|email rate/i.test(message)
+        ? "Espera un minuto antes de volver a pedir un código."
+        : `No pude enviar el código: ${message}`;
+      return;
+    }
+    document.getElementById("otpForm").classList.remove("hidden");
+    document.getElementById("otpCode").focus();
+    showToast("Te envié un código de seis dígitos. Revisa tu correo.");
+  });
+
+  document.getElementById("otpForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    loginError.textContent = "";
+    const email = document.getElementById("email").value.trim();
+    const token = document.getElementById("otpCode").value.trim();
+    if (token.length !== 6 || [...token].some(char => char < "0" || char > "9")) {
+      loginError.textContent = "Ingresa los seis dígitos del código.";
+      return;
+    }
+    const button = document.getElementById("verifyOtpButton");
+    setBusy(button, true, "Verificando…");
+    const { error } = await state.db.auth.verifyOtp({ email, token, type: "email" });
+    setBusy(button, false);
+    if (error) loginError.textContent = "El código no es válido o ya venció. Solicita uno nuevo.";
   });
 
 
