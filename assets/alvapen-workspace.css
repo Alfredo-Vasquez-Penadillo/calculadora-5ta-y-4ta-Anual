@@ -1,0 +1,410 @@
+#appPanel .workspace-shell {
+  display: grid;
+  grid-template-columns: 238px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  min-height: calc(100vh - 126px);
+}
+
+#appPanel .workspace-sidebar {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-height: calc(100vh - 100px);
+  overflow: auto;
+  padding: 16px 12px;
+  color: #f5f8fb;
+  background: linear-gradient(160deg, #173a58, #10283e 72%);
+  border: 1px solid #10283e;
+  border-radius: 18px;
+  box-shadow: 0 16px 40px #142c4418;
+}
+
+#appPanel .workspace-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 5px 12px;
+  border-bottom: 1px solid #ffffff1c;
+}
+
+#appPanel .workspace-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  color: #142c44;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 950;
+  letter-spacing: -.04em;
+}
+
+#appPanel .workspace-brand strong,
+#appPanel .workspace-brand small {
+  display: block;
+}
+
+#appPanel .workspace-brand strong {
+  color: #fff;
+  font-size: 12px;
+  letter-spacing: .01em;
+}
+
+#appPanel .workspace-brand small {
+  margin-top: 3px;
+  color: #b7c9d8;
+  font-size: 10px;
+}
+
+#appPanel .workspace-nav-group {
+  display: grid;
+  gap: 4px;
+}
+
+#appPanel .workspace-nav-label {
+  padding: 0 9px 6px;
+  color: #a9bfce;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .14em;
+}
+
+#appPanel .workspace-nav-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #d7e3eb;
+  background: transparent;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 750;
+  transition: background .16s ease, color .16s ease, border-color .16s ease;
+}
+
+#appPanel .workspace-nav-button:hover {
+  color: #fff;
+  background: #ffffff12;
+}
+
+#appPanel .workspace-nav-button[aria-current="page"] {
+  color: #fff;
+  background: #ffffff18;
+  border-color: #ffffff20;
+  box-shadow: inset 3px 0 #c6a15b;
+}
+
+#appPanel .workspace-nav-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 20px;
+  color: #d5bd87;
+  font-size: 14px;
+}
+
+#appPanel .workspace-sidebar-note {
+  margin-top: auto;
+  padding: 11px 10px;
+  border: 1px solid #ffffff1b;
+  border-radius: 11px;
+  color: #c3d1db;
+  background: #ffffff08;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+#appPanel .workspace-main {
+  min-width: 0;
+}
+
+#appPanel .workspace-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 47px;
+  margin-bottom: 18px;
+  padding: 0 2px;
+}
+
+#appPanel .workspace-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8291a0;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+#appPanel .workspace-breadcrumb strong {
+  color: #203247;
+  font-size: 11px;
+}
+
+#appPanel .workspace-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+#appPanel .workspace-toolbar-actions .btn {
+  font-size: 10px;
+}
+
+#appPanel #workspaceDashboard .head {
+  margin-bottom: 18px;
+}
+
+#appPanel #workspaceDashboard .head h1 {
+  margin-top: 5px;
+}
+
+#appPanel #clientsPanel,
+#appPanel #tasksPanel {
+  scroll-margin-top: 20px;
+}
+
+#appPanel .workspace-tool-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+  padding: 18px 19px;
+  border: 1px solid #e5eaf0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fff, #f7fafc);
+}
+
+#appPanel .workspace-tool-head h1 {
+  margin: 4px 0 3px;
+  color: #142c44;
+  font-size: 22px;
+  letter-spacing: -.03em;
+}
+
+#appPanel .workspace-tool-head p {
+  max-width: 720px;
+  margin: 0;
+  color: #718096;
+  font-size: 11px;
+}
+
+#appPanel .workspace-tool-head .btn {
+  flex: 0 0 auto;
+}
+
+#appPanel .workspace-frame-shell {
+  overflow: hidden;
+  border: 1px solid #dfe6ec;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 12px 30px #2032470a;
+}
+
+#appPanel #workspaceToolFrame {
+  display: block;
+  width: 100%;
+  height: max(760px, calc(100vh - 245px));
+  border: 0;
+  background: #f5f7fa;
+}
+
+@media (max-width: 900px) {
+  #appPanel .workspace-shell {
+    display: block;
+  }
+
+  #appPanel .workspace-sidebar {
+    position: static;
+    gap: 12px;
+    max-height: none;
+    margin-bottom: 14px;
+    padding: 12px;
+  }
+
+  #appPanel .workspace-brand {
+    padding-bottom: 8px;
+  }
+
+  #appPanel .workspace-nav-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  #appPanel .workspace-nav-label {
+    flex: 0 0 100%;
+    padding-bottom: 2px;
+  }
+
+  #appPanel .workspace-nav-button {
+    width: auto;
+    min-height: 34px;
+    white-space: nowrap;
+  }
+
+  #appPanel .workspace-sidebar-note {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 620px) {
+  #appPanel .workspace-toolbar {
+    display: block;
+  }
+
+  #appPanel .workspace-toolbar-actions {
+    margin-top: 10px;
+  }
+
+  #appPanel .workspace-toolbar-actions .btn {
+    flex: 1;
+  }
+
+  #appPanel .workspace-tool-head {
+    display: block;
+    padding: 15px;
+  }
+
+  #appPanel .workspace-tool-head .btn {
+    margin-top: 12px;
+  }
+
+  #appPanel #workspaceToolFrame {
+    height: 76vh;
+    min-height: 640px;
+  }
+}
+
+#appPanel .workspace-tools-panel {
+  margin-bottom: 15px;
+}
+
+#appPanel .workspace-tools-panel .panel-head {
+  align-items: center;
+}
+
+#appPanel .workspace-tools-count {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border: 1px solid #e5ebf0;
+  border-radius: 999px;
+  color: #718096;
+  background: #f8fafc;
+  font-size: 9px;
+  font-weight: 850;
+}
+
+#appPanel .workspace-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 15px 15px;
+}
+
+#appPanel .workspace-tool-card {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 14px;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 65px;
+  padding: 9px 10px;
+  border: 1px solid #e7edf2;
+  border-radius: 11px;
+  color: #203247;
+  background: #fff;
+  text-align: left;
+  transition: border-color .16s ease, background .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+
+#appPanel .workspace-tool-card:hover {
+  transform: translateY(-1px);
+  border-color: #b9cbd9;
+  background: #f8fbfd;
+  box-shadow: 0 7px 18px #142c440d;
+}
+
+#appPanel .workspace-tool-card:focus-visible,
+#appPanel .workspace-nav-button:focus-visible {
+  outline: 3px solid #8bb7d0;
+  outline-offset: 2px;
+}
+
+#appPanel .workspace-tool-card-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: #245c7d;
+  background: #edf5fa;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+#appPanel .workspace-tool-card-copy {
+  min-width: 0;
+}
+
+#appPanel .workspace-tool-card-copy strong,
+#appPanel .workspace-tool-card-copy small {
+  display: block;
+}
+
+#appPanel .workspace-tool-card-copy strong {
+  overflow: hidden;
+  color: #203247;
+  font-size: 10px;
+  font-weight: 850;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#appPanel .workspace-tool-card-copy small {
+  overflow: hidden;
+  margin-top: 3px;
+  color: #718096;
+  font-size: 9px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#appPanel .workspace-tool-card-arrow {
+  color: #8295a5;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+#appPanel .workspace-tool-card-all {
+  border-color: #d8e5ed;
+  background: #f7fafc;
+}
+
+@media (max-width: 1150px) {
+  #appPanel .workspace-tools-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  #appPanel .workspace-tools-grid {
+    grid-template-columns: 1fr;
+    padding: 0 11px 12px;
+  }
+
+  #appPanel .workspace-tools-panel .panel-head {
+    flex-wrap: wrap;
+  }
+}
