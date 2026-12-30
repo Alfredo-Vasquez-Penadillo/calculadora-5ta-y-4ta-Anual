@@ -6,7 +6,7 @@ Esta primera entrega añade clientes y tareas compartidos por el equipo. La pág
 
 1. Crea un proyecto Supabase para el estudio y guarda la URL del proyecto.
 2. En Authentication, desactiva el registro público. El administrador invitará a cada integrante.
-3. Configura la URL de la aplicación y sus redirects en Authentication. La URL debe incluir la ruta de GitHub Pages de ALVAPEN.
+3. En Authentication → URL Configuration, configura como `Site URL` y agrega a `Redirect URLs` esta dirección exacta: `https://alfredo-vasquez-penadillo.github.io/calculadora-5ta-y-4ta-Anual/crm.html`. El inicio por enlace usa la URL de la página actual.
 4. En SQL Editor, ejecuta el archivo `supabase/migrations/20261230000100_alvapen_crm.sql`.
 
 La migración habilita Row Level Security y limita las tablas a usuarios activos de `studio_members`. Los contadores pueden leer y editar los registros del equipo; solo un administrador puede cambiar miembros o borrar clientes y tareas.
@@ -32,7 +32,7 @@ Si todavía no tienes un proyecto Supabase, deja los campos vacíos. `crm.html` 
 
 ## 4. Alcance de esta entrega
 
-- Inicio de sesión por correo y contraseña para cuentas invitadas.
+- Inicio de sesión por correo y contraseña, o por enlace de un solo uso para integrantes existentes.
 - Alta y búsqueda de clientes; alta y seguimiento de tareas.
 - Asignación de tareas y clientes a integrantes activos.
 - Resumen de clientes, tareas abiertas y fechas cercanas.
