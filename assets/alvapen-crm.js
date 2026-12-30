@@ -327,7 +327,7 @@
     loginError.textContent = "";
     const email = document.getElementById("email").value.trim();
     const token = document.getElementById("otpCode").value.trim();
-    if (!/^\\d{6}$/.test(token)) {
+    if (token.length !== 6 || [...token].some(char => char < "0" || char > "9")) {
       loginError.textContent = "Ingresa los seis dígitos del código.";
       return;
     }
