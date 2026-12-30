@@ -7,9 +7,9 @@ Esta primera entrega añade clientes y tareas compartidos por el equipo. La pág
 1. Crea un proyecto Supabase para el estudio y guarda la URL del proyecto.
 2. En Authentication, desactiva el registro público. El administrador invitará a cada integrante.
 3. En Authentication → URL Configuration, configura como `Site URL` y agrega a `Redirect URLs` esta dirección exacta: `https://alfredo-vasquez-penadillo.github.io/calculadora-5ta-y-4ta-Anual/crm.html`. El inicio por enlace usa la URL de la página actual.
-
-Para que el CRM reciba un código, en Authentication → Email Templates → Magic Link usa `{{ .Token }}` en el cuerpo del correo. El límite predeterminado de Supabase permite solicitar un correo de acceso cada 60 segundos.
 4. En SQL Editor, ejecuta el archivo `supabase/migrations/20261230000100_alvapen_crm.sql`.
+
+Para que el CRM reciba un código de seis dígitos, conecta primero un SMTP propio y, en Authentication → Email Templates → Magic Link, usa `{{ .Token }}` en el cuerpo. Con el correo predeterminado, Supabase envía enlaces. El límite predeterminado permite solicitar un correo de acceso cada 60 segundos. El CRM también permite crear o recuperar una contraseña mediante el enlace de recuperación.
 
 La migración habilita Row Level Security y limita las tablas a usuarios activos de `studio_members`. Los contadores pueden leer y editar los registros del equipo; solo un administrador puede cambiar miembros o borrar clientes y tareas.
 
