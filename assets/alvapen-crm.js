@@ -207,7 +207,7 @@
       if (membership.error) throw membership.error;
       if (!membership.data) {
         appPanel.classList.add("hidden");
-        document.getElementById("signOut").classList.add("hidden");
+        document.getElementById("signOut").classList.remove("hidden");
         const notice = document.getElementById("memberNotice");
         notice.textContent = "Tu cuenta todavía no forma parte del equipo ALVAPEN. Pídele al administrador que te agregue a studio_members y vuelve a iniciar sesión.";
         notice.classList.remove("hidden");
